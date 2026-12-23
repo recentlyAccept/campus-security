@@ -127,7 +127,7 @@
     /* 页面守卫：未登录 -> 登录页；非管理员访问管理页 -> 大屏 */
     guard: function (requiredRole) {
       var u = getUser(), t = getToken();
-      if (!u && cfg.LOCAL_MODE && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      if (!u && (window.SEC_CONFIG || LOCAL_CFG || {}).LOCAL_MODE && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         u = { id: 0, username: 'local', displayName: '本机管理员', role: 'admin', roleName: '管理员', local: true };
         t = 'local';
         setSession(t, u);
