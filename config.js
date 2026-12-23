@@ -1,5 +1,5 @@
 window.SEC_CONFIG = {
   // 本机规则引擎公网隧道地址（由 03-外网部署\启动外网访问.ps1 自动更新）
-  API_BASE: "https://511e89ef924d40ba-116-22-21-95.serveousercontent.com/api",
+  API_BASE: "https://ed869046cf036b16-116-22-21-95.serveousercontent.com/api",
   MODE: "tunnel"
 };
