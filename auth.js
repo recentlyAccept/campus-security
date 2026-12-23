@@ -64,6 +64,7 @@
   function configSources(repo, now) {
     var ts = '?t=' + now;
     var list = [
+      'https://gh-proxy.com/https://raw.githubusercontent.com/' + repo + '/main/config.js' + ts,
       'https://raw.githubusercontent.com/' + repo + '/main/config.js' + ts,
       'https://ghproxy.net/https://raw.githubusercontent.com/' + repo + '/main/config.js' + ts,
       'https://cdn.jsdelivr.net/gh/' + repo + '@main/config.js' + ts
