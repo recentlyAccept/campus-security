@@ -181,8 +181,8 @@
   @media(max-width:900px){.cfg-grid{grid-template-columns:1fr}}
   @media(max-width:820px){.rules{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.devices{grid-template-columns:1fr}}
 </style>
-<script src="../config.js?v=2"></script>
-<script src="../auth.js?v=2"></script>
+<script src="../config.js?v=3"></script>
+<script src="../auth.js?v=3"></script>
 <script>SEC_AUTH.guard('admin');</script>
 </head>
 <body>
@@ -200,6 +200,7 @@
     <button class="navbtn" data-open-cfg style="cursor:pointer;font-family:inherit">⚙ 阈值与联动设置</button>
     <a class="navbtn primary" href="index.html">▶ 安防态势大屏</a>
     <a class="navbtn" href="stats.html">统计报表</a>
+    <a class="navbtn" href="simulate.html">📡 MQTT 模拟</a>
     <a class="navbtn" href="accounts.html">👤 账户管理</a>
     <a class="navbtn" href="../choose.html">管理控制台</a>
     <button class="navbtn" onclick="SEC_AUTH.logout()">退出</button>
