@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>校园智能安防 · 数据记录与事件统计报表</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --primary:#2563eb; --cyan:#0891b2; --amber:#d97706; --rose:#e11d48; --green:#059669; --violet:#7c3aed;
+  --txt:#1e293b; --sub:#64748b; --line:#e2e8f0; --bg:#f3f6fb; --card:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:var(--bg);color:var(--txt)}
+.topbar{background:linear-gradient(100deg,#0f2b6b 0%,#1d4ed8 55%,#0891b2 100%);color:#fff;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(15,43,107,.25)}
+.topbar h1{font-size:21px;font-weight:800;letter-spacing:1.5px;display:flex;align-items:center;gap:10px}
+.topbar h1::before{content:'';width:6px;height:26px;border-radius:3px;background:#67e8f9;box-shadow:0 0 10px #67e8f9}
+.topbar .sub{font-size:13px;opacity:.8;margin-top:4px;letter-spacing:1px}
+.topbar .ops{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;cursor:pointer;text-decoration:none;transition:.2s;letter-spacing:1px}
+.btn:hover{background:rgba(255,255,255,.28)}
+.btn.solid{background:#fff;color:#1d4ed8;border-color:#fff;font-weight:700}
+.btn.solid:hover{background:#e0f2fe}
+.wrap{max-width:1560px;margin:22px auto 40px;padding:0 24px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.kpi{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 4px 16px rgba(30,64,175,.07);border:1px solid #e5edf9;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;right:-18px;top:-18px;width:74px;height:74px;border-radius:50%;background:currentColor;opacity:.08}
+.kpi .lab{font-size:13px;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.kpi .lab i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.kpi .val{font-size:32px;font-weight:800;margin-top:8px;font-family:Bahnschrift,Consolas,monospace;color:currentColor;line-height:1.1}
+.kpi .val small{font-size:13px;font-weight:400;color:var(--sub);margin-left:4px}
+.kpi .ft{font-size:12px;color:#94a3b8;margin-top:6px}
+.grid{display:grid;gap:16px;margin-top:16px}
+.g2{grid-template-columns:1fr 1.35fr}
+.g3{grid-template-columns:1fr 1fr 1.25fr}
+.card{background:var(--card);border-radius:12px;padding:16px 20px 14px;box-shadow:0 4px 16px rgba(30,64,175,.07);border:1px solid #e5edf9}
+.card h3{font-size:16px;font-weight:700;color:#0f2b6b;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.card h3::before{content:'';width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,#2563eb,#0891b2)}
+.card h3 em{margin-left:auto;font-style:normal;font-size:12px;color:#94a3b8;font-weight:400}
+.chart{height:290px}
+.chart.sm{height:250px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f1f5fd;color:#3b5b92;font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap}
+th:first-child{border-radius:6px 0 0 6px} th:last-child{border-radius:0 6px 6px 0}
+td{padding:9px 10px;border-bottom:1px solid #eef2f9;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f8fbff}
+.tbl-wrap{max-height:330px;overflow:auto}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:700}
+.t-rose{color:#be123c;background:#ffe4e6}.t-amber{color:#b45309;background:#fef3c7}.t-blue{color:#1d4ed8;background:#dbeafe}.t-green{color:#047857;background:#d1fae5}.t-gray{color:#64748b;background:#f1f5f9}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.st::before{content:'';width:7px;height:7px;border-radius:50%;display:inline-block}
+.st.open{color:#be123c}.st.open::before{background:#e11d48;box-shadow:0 0 0 3px rgba(225,29,72,.18)}
+.st.rec{color:#047857}.st.rec::before{background:#059669}
+.foot{margin-top:18px;text-align:center;color:#94a3b8;font-size:12px;letter-spacing:1px}
+@media(max-width:1300px){.kpis{grid-template-columns:repeat(3,1fr)}.g2,.g3{grid-template-columns:1fr}}
+</style>
+<script src="../config.js"></script>
+<script src="../auth.js"></script>
+<script>SEC_AUTH.guard('admin');</script>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>校园智能安防 · 数据记录与事件统计报表</h1>
+    <div class="sub">CAMPUS SMART SECURITY · DATA &amp; EVENT STATISTICS　|　数据来源：FastBee 物联网平台 + 规则引擎 sec-agent</div>
+  </div>
+  <div class="ops">
+    <span style="font-size:12px;opacity:.85" id="upd">更新于 --</span>
+    <span style="font-size:12px;opacity:.9" data-portal-user>管理员</span>
+    <button class="btn" onclick="exportAlarms()">⇩ 导出事件 CSV</button>
+    <button class="btn" onclick="exportData()">⇩ 导出数据 CSV</button>
+    <a class="btn" href="rules.html">规则与报警管理</a>
+    <a class="btn" href="../choose.html">管理控制台</a>
+    <button class="btn" onclick="SEC_AUTH.logout()">退出</button>
+    <a class="btn solid" href="index.html">▶ 打开态势大屏</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- KPI -->
+  <div class="kpis">
+    <div class="kpi" style="color:#2563eb"><div class="lab"><i></i>设备在线</div><div class="val" id="kOnline">--<small>台</small></div><div class="ft" id="kDevName">实验室烟雾探测器</div></div>
+    <div class="kpi" style="color:#0891b2"><div class="lab"><i></i>今日数据记录</div><div class="val" id="kData">--<small>条</small></div><div class="ft" id="kDataAll">累计 -- 条</div></div>
+    <div class="kpi" style="color:#d97706"><div class="lab"><i></i>今日事件</div><div class="val" id="kAlarm">--<small>条</small></div><div class="ft" id="kAlarmMix">火情 -- · 入侵 -- · 水浸 --</div></div>
+    <div class="kpi" style="color:#e11d48"><div class="lab"><i></i>进行中事件</div><div class="val" id="kOpen">--<small>条</small></div><div class="ft">需处置 / 自动恢复中</div></div>
+    <div class="kpi" style="color:#059669"><div class="lab"><i></i>今日已恢复</div><div class="val" id="kRec">--<small>条</small></div><div class="ft">条件解除后自动闭环</div></div>
+    <div class="kpi" style="color:#7c3aed"><div class="lab"><i></i>今日处置率</div><div class="val" id="kRate">--<small>%</small></div><div class="ft">已恢复 / 今日事件总数</div></div>
+  </div>
+
+  <!-- 数据记录统计 -->
+  <div class="grid g2">
+    <div class="card">
+      <h3>数据记录统计 · 今日各传感器上报量<em>单位：条</em></h3>
+      <div class="chart" id="cIdent"></div>
+    </div>
+    <div class="card">
+      <h3>数据记录统计 · 今日 24 小时逐时数据量<em>每 5 秒采集一次并落库</em></h3>
+      <div class="chart" id="cHourlyData"></div>
+    </div>
+  </div>
+
+  <!-- 事件记录统计 -->
+  <div class="grid g3">
+    <div class="card">
+      <h3>事件记录统计 · 类型占比<em>近 7 天</em></h3>
+      <div class="chart sm" id="cType"></div>
+    </div>
+    <div class="card">
+      <h3>事件记录统计 · 级别分布<em>近 7 天（提示/预警/紧急）</em></h3>
+      <div class="chart sm" id="cLevel"></div>
+    </div>
+    <div class="card">
+      <h3>事件记录统计 · 近 7 天趋势<em>按类型堆叠</em></h3>
+      <div class="chart sm" id="cDailyAlarm"></div>
+    </div>
+  </div>
+
+  <!-- 明细表 -->
+  <div class="grid g2" style="grid-template-columns:1.35fr 1fr">
+    <div class="card">
+      <h3>最新事件记录<em>规则引擎触发 · 同步写入平台事件日志</em></h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>时间</th><th>级别</th><th>类型</th><th>告警内容</th><th>状态</th></tr></thead>
+          <tbody id="tbAlarms"><tr><td colspan="5" style="color:#94a3b8">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>最新数据记录<em>平台设备日志同源</em></h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>时间</th><th>设备</th><th>物模型</th><th>数值</th></tr></thead>
+          <tbody id="tbDataRows"><tr><td colspan="4" style="color:#94a3b8">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">华南商贸职业学院 · 信息学院物联网应用技术教研室　|　校园智能安防系统 演示原型　　自动刷新间隔 3 秒</div>
+</div>
+
+<script src="echarts.min.js"></script>
+<script>
+(function(){
+  const API = '/sec-api';
+  const $ = id => document.getElementById(id);
+  const C = {blue:'#2563eb', cyan:'#0891b2', amber:'#d97706', rose:'#e11d48', green:'#059669', violet:'#7c3aed'};
+  const fmtT = s => (s || '').slice(11, 19);
+  const fmtDT = s => (s || '').slice(5, 19);
+
+  const cIdent = echarts.init($('cIdent'));
+  const cHourlyData = echarts.init($('cHourlyData'));
+  const cType = echarts.init($('cType'));
+  const cLevel = echarts.init($('cLevel'));
+  const cDailyAlarm = echarts.init($('cDailyAlarm'));
+  window.addEventListener('resize', () => [cIdent,cHourlyData,cType,cLevel,cDailyAlarm].forEach(c => c.resize()));
+
+  const axisBase = {
+    axisLine:{lineStyle:{color:'#cbd5e1'}}, axisTick:{show:false},
+    axisLabel:{color:'#64748b', fontSize:11},
+    splitLine:{lineStyle:{color:'#e8eef8', type:'dashed'}}
+  };
+  cIdent.setOption({
+    grid:{left:40,right:14,top:26,bottom:24},
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'category', data:[], ...axisBase, axisLabel:{color:'#475569', fontSize:12}},
+    yAxis:{type:'value', ...axisBase, minInterval:1},
+    series:[{type:'bar', barWidth:26, data:[],
+      itemStyle:{borderRadius:[5,5,0,0], color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#0891b2'},{offset:1,color:'#67e8f9'}])},
+      label:{show:true, position:'top', color:'#0e7490', fontSize:12, fontWeight:700}}]
+  });
+  cHourlyData.setOption({
+    grid:{left:40,right:14,top:26,bottom:24},
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'category', data:[...Array(24).keys()].map(h => h + '时'), ...axisBase, axisLabel:{color:'#64748b', fontSize:10, interval:1}},
+    yAxis:{type:'value', ...axisBase, minInterval:1},
+    series:[{name:'数据量', type:'line', smooth:true, symbol:'none', data:[],
+      lineStyle:{width:2.4, color:'#2563eb'}, itemStyle:{color:'#2563eb'},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(37,99,235,.35)'},{offset:1,color:'rgba(37,99,235,.02)'}])}}]
+  });
+  cType.setOption({
+    color:['#e11d48','#f59e0b','#0ea5e9','#7c3aed'],
+    tooltip:{trigger:'item'},
+    legend:{bottom:0, textStyle:{color:'#475569', fontSize:11}, itemWidth:10, itemHeight:10, icon:'circle'},
+    series:[{type:'pie', radius:['42%','68%'], center:['50%','45%'], itemStyle:{borderColor:'#fff', borderWidth:2},
+      label:{color:'#334155', fontSize:11, formatter:'{b} {c}'}, data:[]}]
+  });
+  cLevel.setOption({
+    grid:{left:56,right:44,top:14,bottom:20},
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'value', ...axisBase, minInterval:1},
+    yAxis:{type:'category', data:['提示','预警','紧急'], ...axisBase, splitLine:{show:false}, axisLabel:{color:'#475569', fontSize:12}},
+    series:[{type:'bar', barWidth:20, data:[],
+      label:{show:true, position:'right', color:'#334155', fontWeight:700, fontSize:12},
+      itemStyle:{borderRadius:[0,6,6,0], color:p => ['#3b82f6','#f59e0b','#e11d48'][p.dataIndex]}}]
+  });
+  cDailyAlarm.setOption({
+    color:['#e11d48','#fb923c','#0ea5e9','#7c3aed','#10b981'],
+    grid:{left:34,right:12,top:30,bottom:24},
+    tooltip:{trigger:'axis'},
+    legend:{top:0, right:0, textStyle:{color:'#475569', fontSize:11}, itemWidth:10, itemHeight:8},
+    xAxis:{type:'category', data:[], ...axisBase},
+    yAxis:{type:'value', ...axisBase, minInterval:1},
+    series:[]
+  });
+
+  function render(s, ds, ast, alarms, rows){
+    // KPI
+    const oc = s.onlineCount != null ? s.onlineCount : (s.device.online ? 1 : 0);
+    const dc = s.deviceCount || 1;
+    $('kOnline').innerHTML = oc + '<small>/ ' + dc + ' 台</small>';
+    $('kDevName').textContent = '在线 ' + oc + '/' + dc + ' · ' + (s.devices || []).map(d => d.name).join('、');
+    $('kData').innerHTML = s.today.dataCount + '<small>条</small>';
+    $('kDataAll').textContent = '累计记录 ' + s.totals.dataCount + ' 条';
+    $('kAlarm').innerHTML = s.today.alarmCount + '<small>条</small>';
+    $('kAlarmMix').textContent = `火情 ${s.today.fire} · 边界入侵 ${s.today.boundary || 0} · 水浸 ${s.today.waterAlarm} · 宿舍晚归 ${s.today.dorm || 0}`;
+    $('kOpen').innerHTML = s.activeAlarms.length + '<small>条</small>';
+    $('kRec').innerHTML = s.today.recovered + '<small>条</small>';
+    $('kRate').innerHTML = ast.today.rate + '<small>%</small>';
+    $('upd').textContent = '更新于 ' + fmtT(s.time);
+
+    // 数据记录统计
+    cIdent.setOption({
+      xAxis:{data: ds.byIdentifierToday.map(x => x.name)},
+      series:[{data: ds.byIdentifierToday.map(x => x.value)}]
+    });
+    cHourlyData.setOption({ series:[{data: ds.hourlyToday}] });
+    $('kDataAll').textContent = '累计记录 ' + ds.totalAll + ' 条';
+
+    // 事件记录统计
+    cType.setOption({ series:[{data: ast.byType.length ? ast.byType : [{name:'暂无告警', value:0, itemStyle:{color:'#cbd5e1'}}]}] });
+    cLevel.setOption({ series:[{data:[ast.byLevel['1']||0, ast.byLevel['2']||0, ast.byLevel['3']||0]}] });
+    const days = ast.daily.days.map(d => d.slice(5));
+    cDailyAlarm.setOption({
+      xAxis:{data: days},
+      series:[
+        {name:'火情', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['火情']},
+        {name:'边界入侵', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['边界入侵']},
+        {name:'水浸', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['水浸']},
+        {name:'宿舍晚归', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['宿舍晚归']},
+        {name:'设备', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['设备']}
+      ]
+    });
+
+    // 事件明细
+    const lvTag = l => l === 3 ? '<span class="tag t-rose">紧急</span>' : l === 2 ? '<span class="tag t-amber">预警</span>' : '<span class="tag t-blue">提示</span>';
+    $('tbAlarms').innerHTML = (alarms.rows || []).slice(0, 30).map(r => `<tr>
+      <td>${fmtDT(r.createTime)}</td><td>${lvTag(r.level)}</td><td>${r.alarmType}</td>
+      <td title="${r.content}" style="max-width:340px">${r.content}</td>
+      <td><span class="st ${r.status === 0 ? 'open' : 'rec'}">${r.status === 0 ? '进行中' : '已恢复'}</span></td></tr>`).join('')
+      || '<tr><td colspan="5" style="color:#94a3b8">暂无事件记录，运行「模拟演练」脚本即可触发</td></tr>';
+
+    // 数据明细
+    $('tbDataRows').innerHTML = (rows.rows || []).slice(0, 30).map(r => `<tr>
+      <td>${fmtDT(r.time)}</td><td>${r.deviceName || r.serialNumber || '-'}</td><td>${r.name}</td><td><b>${r.value}</b></td></tr>`).join('')
+      || '<tr><td colspan="4" style="color:#94a3b8">暂无数据记录</td></tr>';
+  }
+
+  let last = null;
+  async function get(p){ const r = await fetch(API + p, {cache:'no-store'}); if(!r.ok) throw new Error(r.status); return r.json(); }
+  async function refresh(){
+    try{
+      const [s, ds, ast, alarms, rows] = await Promise.all([
+        get('/summary'), get('/data_stats?days=7'), get('/alarm_stats?days=7'), get('/alarms?limit=100'), get('/data_rows?limit=30')
+      ]);
+      last = {s, ds, ast, alarms, rows};
+      render(s, ds, ast, alarms, rows);
+    }catch(e){ console.warn('刷新失败', e); }
+  }
+  refresh(); setInterval(refresh, 3000);
+
+  /* ---------- CSV 导出 ---------- */
+  function toCsv(header, lines){
+    const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    return '\ufeff' + [header.map(esc).join(','), ...lines.map(l => l.map(esc).join(','))].join('\r\n');
+  }
+  function download(name, text){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type:'text/csv;charset=utf-8'}));
+    a.download = name; a.click(); URL.revokeObjectURL(a.href);
+  }
+  window.exportAlarms = function(){
+    if (!last) return;
+    const rows = last.alarms.rows.map(r => [r.id, r.createTime, r.levelText, r.alarmType, r.ruleName, r.deviceName, r.sourceText, r.content, r.value, r.statusText, r.recoverTime, r.duration]);
+    download('事件记录_' + new Date().toLocaleDateString('sv') + '.csv',
+      toCsv(['编号','触发时间','级别','类型','命中规则','触发设备','来源','告警内容','触发值','状态','恢复时间','持续秒数'], rows));
+  };
+  window.exportData = function(){
+    if (!last) return;
+    const rows = last.rows.rows.map(r => [r.time, r.deviceName || r.serialNumber, r.identifier, r.name, r.value]);
+    download('数据记录_' + new Date().toLocaleDateString('sv') + '.csv', toCsv(['时间','设备','标识符','物模型','数值'], rows));
+  };
+})();
+</script>
+</body>
+</html>
