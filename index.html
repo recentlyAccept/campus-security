@@ -240,15 +240,20 @@ body::before{
   function checkBackend() {
     var el = $('backendState');
     if (SEC_AUTH.checkHealth) {
-      SEC_AUTH.checkHealth()
-        .then(function(d){
-          el.className = 'backend-state online';
-          el.querySelector('span').textContent = '实时数据服务在线 · ' + (d.time || '');
-        })
-        .catch(function(){
-          el.className = 'backend-state offline';
-          el.querySelector('span').textContent = '实时数据服务未连接：正在等待隧道恢复，请稍候或刷新页面…';
-        });
+      function markOnline(d){
+        el.className = 'backend-state online';
+        el.querySelector('span').textContent = '实时数据服务在线 · ' + (d.time || '');
+      }
+      function markOffline(){
+        el.className = 'backend-state offline';
+        el.querySelector('span').textContent = '实时数据服务未连接：正在等待隧道恢复，请稍候或刷新页面…';
+      }
+      SEC_AUTH.checkHealth().then(markOnline).catch(function(){
+        // 隧道轮换瞬间可能有一次探测失败：1.5 秒后自动再试一次，避免状态条误闪红
+        setTimeout(function(){
+          SEC_AUTH.checkHealth().then(markOnline).catch(markOffline);
+        }, 1500);
+      });
       return;
     }
     if (SEC_AUTH.refreshConfig) SEC_AUTH.refreshConfig();
