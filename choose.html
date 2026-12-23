@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>校园智能安防 · 管理控制台</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="config.js?v=2"></script>
-<script src="auth.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="auth.js?v=3"></script>
 <script>SEC_AUTH.guard('admin');</script>
 <style>
 :root{--primary:#2563eb;--cyan:#0891b2;--rose:#e11d48;--amber:#d97706;--green:#059669;--violet:#7c3aed;--ink:#0f2a5c;--sub:#64748b}
@@ -39,6 +39,13 @@ body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1e
 .card .go{margin-top:15px;font-size:13px;font-weight:700;color:var(--c);display:flex;align-items:center;gap:6px}
 .card .tag{position:absolute;right:20px;top:20px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--c)}
 .c1{--c:#2563eb;--soft:#e8f0ff}.c2{--c:#0891b2;--soft:#e0f7fb}.c3{--c:#e11d48;--soft:#ffe9ee}.c4{--c:#7c3aed;--soft:#f1e9ff}
+.c5{--c:#0e7490;--soft:#e0f7fb;grid-column:1/-1;min-height:150px}
+.c5 .card-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.c5 .card-row .ico{margin-bottom:0;flex:none}
+.c5 .card-row .txt{flex:1;min-width:260px}
+.c5 .card-row .txt h3{margin-bottom:5px}
+.c5 .card-row .txt p{flex:none}
+.c5 .go{margin-top:0;flex:none}
 .foot{margin-top:26px;text-align:center;color:#94a3b8;font-size:12px;letter-spacing:1px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.top{padding:16px 18px;flex-direction:column;align-items:flex-start}.wrap{padding:0 14px;margin-top:20px}.hello{padding:18px}}
 </style>
@@ -65,7 +72,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1e
   <section class="hello">
     <div>
       <h2>欢迎回来，<span data-portal-user>管理员</span> 👋</h2>
-      <p>您当前以管理员身份登录，可进入以下四个功能模块；学生、教师账号登录后会直接进入安防态势大屏。</p>
+      <p>您当前以管理员身份登录，可进入以下五个功能模块；学生、教师账号登录后会直接进入安防态势大屏。</p>
     </div>
     <span class="badge"><i></i>实时数据服务已连接</span>
   </section>
@@ -98,6 +105,17 @@ body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1e
       <h3>门户账户管理</h3>
       <p>在物联网平台端新增、编辑、停用或删除学生/教师/管理员账号，控制登录权限与初始密码。</p>
       <span class="go">管理账户 →</span>
+    </a>
+    <a class="card c5" href="screen/simulate.html">
+      <span class="tag">MQTT 模拟</span>
+      <div class="card-row">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1.5"/><path d="M12 13v7M9 20h6"/></svg></div>
+        <div class="txt">
+          <h3>MQTT 协议模拟控制台</h3>
+          <p>查看平台解析 MQTT 的完整协议格式，选择四类设备后修改主题/载荷关键字并点击发送，真实触发烟雾、边界入侵、水浸、宿舍晚归与声光报警，数据实时写入平台并同步到所有用户页面。</p>
+        </div>
+        <span class="go">进入模拟发送 →</span>
+      </div>
     </a>
   </section>
 </main>
