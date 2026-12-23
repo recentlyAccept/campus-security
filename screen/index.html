@@ -91,6 +91,34 @@ main{display:flex;gap:16px;padding:14px 20px 0;height:calc(1080px - 82px - 36px)
 .hero .chip .v{font-size:26px;font-weight:800;font-family:Bahnschrift,Consolas,monospace}
 .hero .chip.smoke{left:18px;top:14px}
 .hero .chip.dev{right:18px;top:14px;text-align:right}
+/* 重点区域 4 宫格（实验室 / 校园边界 / 水浸检测区 / 宿舍门口） */
+.zone-map{height:100%;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;padding:4px 2px 56px;min-height:0}
+.zone{position:relative;display:flex;flex-direction:column;min-height:0;padding:14px 16px;border-radius:11px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.26);background:linear-gradient(145deg,rgba(12,44,92,.68),rgba(5,20,48,.86));
+  transition:all .35s ease;box-shadow:inset 0 0 24px rgba(2,8,23,.4)}
+.zone::before{content:'';position:absolute;right:-26px;top:-26px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.14),transparent 70%);pointer-events:none}
+.zone::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#22d3ee,#38bdf8);opacity:.75;transition:.3s}
+.zone .zt{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.zone .zi{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:21px;flex:none;background:rgba(34,211,238,.12);border:1px solid rgba(56,189,248,.35);transition:.3s}
+.zone .zt b{font-size:17px;letter-spacing:2px;color:#e0f2fe;display:block}
+.zone .zt small{display:block;font-size:11.5px;color:#7ea6d8;letter-spacing:1px;margin-top:3px}
+.zone .zs{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;color:#6ee7b7;border:1px solid rgba(52,211,153,.45);background:rgba(6,78,59,.3);letter-spacing:1px;transition:.3s}
+.zone .zm{margin-top:auto;display:flex;align-items:baseline;gap:9px;position:relative;z-index:1}
+.zone .mv{font-size:27px;font-weight:800;font-family:Bahnschrift,Consolas,monospace;letter-spacing:1px;color:#7dd3fc;text-shadow:0 0 14px rgba(34,211,238,.35);transition:.3s}
+.zone .mk{font-size:11.5px;color:#7ea6d8;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone .znote{font-size:11.5px;color:#8fb3dd;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(56,189,248,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.zone.hot{border-color:rgba(244,63,94,.9);background:linear-gradient(145deg,rgba(127,29,29,.78),rgba(52,10,24,.92));
+  box-shadow:0 0 0 1px rgba(244,63,94,.3),0 0 32px rgba(244,63,94,.35),inset 0 0 34px rgba(244,63,94,.22);animation:zonePulse 1.25s infinite}
+.zone.hot::before{background:radial-gradient(circle,rgba(244,63,94,.34),transparent 70%)}
+.zone.hot::after{background:linear-gradient(180deg,#fb7185,#f43f5e);opacity:1}
+.zone.hot .zi{background:rgba(244,63,94,.26);border-color:rgba(244,63,94,.75);box-shadow:0 0 18px rgba(244,63,94,.5)}
+.zone.hot .zt b{color:#ffe4e6}
+.zone.hot .zt small{color:#fda4af}
+.zone.hot .zs{color:#fff;border-color:rgba(244,63,94,.9);background:rgba(225,29,72,.55);animation:blink 1s infinite}
+.zone.hot .mv{color:#fecdd3;text-shadow:0 0 16px rgba(244,63,94,.85)}
+.zone.hot .mk{color:#fda4af}
+.zone.hot .znote{color:#fecdd3;border-top-color:rgba(244,63,94,.35)}
+@keyframes zonePulse{50%{box-shadow:0 0 0 1px rgba(244,63,94,.45),0 0 48px rgba(244,63,94,.6),inset 0 0 44px rgba(244,63,94,.36)}}
 .banner{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-width:60%;max-width:88%;padding:9px 22px;border-radius:22px;
   font-size:16px;letter-spacing:1px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .banner.ok{color:#a7f3d0;border:1px solid rgba(52,211,153,.5);background:rgba(6,78,59,.35);box-shadow:0 0 18px rgba(52,211,153,.25)}
@@ -185,84 +213,46 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     <!-- ======== 中列 ======== -->
     <section class="col center">
       <div class="panel hero">
-        <h3>重点区域实时监视<em>实训楼 A 座 3F · 实验室 A301</em></h3>
+        <h3>重点区域实时监视<em>实验室 · 校园边界 · 水浸检测区 · 宿舍门口</em></h3>
         <div class="hero-wrap">
-          <svg id="building" viewBox="0 0 760 460" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#0e2f63" stop-opacity=".95"/><stop offset="1" stop-color="#071a3c" stop-opacity=".95"/>
-              </linearGradient>
-              <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#22d3ee" stop-opacity=".38"/><stop offset="1" stop-color="#38bdf8" stop-opacity=".10"/>
-              </linearGradient>
-              <linearGradient id="grHot" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#f43f5e" stop-opacity=".62"/><stop offset="1" stop-color="#7f1d1d" stop-opacity=".35"/>
-              </linearGradient>
-              <linearGradient id="gline" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#22d3ee" stop-opacity="0"/><stop offset=".5" stop-color="#22d3ee" stop-opacity=".9"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
-              </linearGradient>
-              <filter id="glow"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            </defs>
-            <!-- 地面 -->
-            <ellipse cx="380" cy="418" rx="308" ry="20" fill="#0ea5e9" opacity=".12"/>
-            <ellipse cx="380" cy="416" rx="205" ry="9" fill="#22d3ee" opacity=".20" filter="url(#glow)"/>
-            <!-- 楼体 -->
-            <rect x="100" y="58" width="560" height="342" rx="10" fill="url(#gb)" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.5"/>
-            <rect x="100" y="58" width="560" height="10" rx="4" fill="#22d3ee" opacity=".55" filter="url(#glow)"/>
-            <text x="380" y="46" text-anchor="middle" fill="#7dd3fc" font-size="15" letter-spacing="4">实 训 楼 · A 座</text>
-            <!-- 楼层分隔 -->
-            <line x1="112" y1="178" x2="648" y2="178" stroke="url(#gline)" stroke-width="1.5"/>
-            <line x1="112" y1="296" x2="648" y2="296" stroke="url(#gline)" stroke-width="1.5"/>
-            <text x="126" y="76" fill="#5b8fd0" font-size="12">3F</text>
-            <text x="126" y="196" fill="#5b8fd0" font-size="12">2F</text>
-            <text x="126" y="314" fill="#5b8fd0" font-size="12">1F</text>
-            <!-- 房间：3F -->
-            <rect id="roomLab" x="156" y="80" width="126" height="84" rx="5" fill="url(#gr)" stroke="#22d3ee" stroke-opacity=".8" stroke-width="1.4"/>
-            <text x="219" y="158" text-anchor="middle" fill="#bae6fd" font-size="12.5" letter-spacing="1">实验室 A301</text>
-            <rect x="300" y="80" width="126" height="84" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="363" y="126" text-anchor="middle" fill="#6d9bd3" font-size="12">办公室 302</text>
-            <rect x="444" y="80" width="126" height="84" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="507" y="126" text-anchor="middle" fill="#6d9bd3" font-size="12">器材室 303</text>
-            <rect x="588" y="80" width="54" height="84" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="615" y="126" text-anchor="middle" fill="#6d9bd3" font-size="11">楼梯</text>
-            <!-- 房间：2F -->
-            <rect x="156" y="194" width="126" height="86" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="219" y="241" text-anchor="middle" fill="#6d9bd3" font-size="12">教室 201</text>
-            <rect x="300" y="194" width="126" height="86" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="363" y="241" text-anchor="middle" fill="#6d9bd3" font-size="12">教室 202</text>
-            <rect x="444" y="194" width="126" height="86" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="507" y="241" text-anchor="middle" fill="#6d9bd3" font-size="12">实训室 203</text>
-            <rect x="588" y="194" width="54" height="86" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="615" y="241" text-anchor="middle" fill="#6d9bd3" font-size="11">楼梯</text>
-            <!-- 房间：1F -->
-            <rect x="156" y="312" width="126" height="72" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="219" y="352" text-anchor="middle" fill="#6d9bd3" font-size="12">门厅</text>
-            <rect x="300" y="312" width="126" height="72" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="363" y="352" text-anchor="middle" fill="#6d9bd3" font-size="12">值班室 101</text>
-            <rect x="444" y="312" width="126" height="72" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <text x="507" y="352" text-anchor="middle" fill="#6d9bd3" font-size="12">配电间 102</text>
-            <rect x="588" y="312" width="54" height="72" rx="5" fill="rgba(14,47,99,.55)" stroke="#2f5f9e" stroke-width="1.2"/>
-            <!-- 装饰点位 -->
-            <g fill="#22d3ee" opacity=".55">
-              <circle cx="330" cy="100" r="3"/><circle cx="470" cy="100" r="3"/><circle cx="186" cy="214" r="3"/>
-              <circle cx="470" cy="214" r="3"/><circle cx="330" cy="330" r="3"/><circle cx="610" cy="100" r="3"/>
-            </g>
-            <!-- 探测点（实验室） -->
-            <g id="marker">
-              <circle id="ring1" cx="219" cy="122" r="10" fill="none" stroke="#22d3ee" stroke-width="2" opacity=".9"/>
-              <circle id="ring2" cx="219" cy="122" r="10" fill="none" stroke="#22d3ee" stroke-width="1.4" opacity=".5"/>
-              <circle id="dotMain" cx="219" cy="122" r="6" fill="#22d3ee" filter="url(#glow)"/>
-            </g>
-            <text id="mkLabel" x="219" y="106" text-anchor="middle" fill="#7dd3fc" font-size="11">烟雾探测点</text>
-            <!-- 底部说明 -->
-            <g font-size="11.5" fill="#5b8fd0">
-              <circle cx="236" cy="430" r="4" fill="#22d3ee"/><text x="246" y="434">正常点位</text>
-              <circle cx="326" cy="430" r="4" fill="#f43f5e"/><text x="336" y="434">告警点位</text>
-              <line x1="426" y1="430" x2="452" y2="430" stroke="#475d80" stroke-dasharray="3 3"/><text x="460" y="434">未接入点位</text>
-            </g>
-          </svg>
-          <div class="chip smoke"><div class="k">实验室 · 烟雾浓度</div><div class="v c-cyan" id="heroSmoke">-- <span style="font-size:13px;font-weight:400">ppm</span></div></div>
-          <div class="chip dev"><div class="k">采集设备</div><div class="v" style="font-size:18px" id="heroDev">WK-SMOKE-01</div></div>
+          <div class="zone-map" id="zoneMap">
+            <div class="zone" id="zone-fire" data-zone="fire">
+              <div class="zt">
+                <div class="zi">🔥</div>
+                <div><b>实验室 A301</b><small>火情感知 · 烟雾监测</small></div>
+                <span class="zs" id="zs-fire">正常</span>
+              </div>
+              <div class="zm"><span class="mv" id="zv-fire">-- ppm</span><span class="mk">烟雾浓度</span></div>
+              <div class="znote" id="zn-fire">当前无火情告警</div>
+            </div>
+            <div class="zone" id="zone-boundary" data-zone="boundary">
+              <div class="zt">
+                <div class="zi">🚧</div>
+                <div><b>校园边界</b><small>边界防入侵 · 围墙周界</small></div>
+                <span class="zs" id="zs-boundary">正常</span>
+              </div>
+              <div class="zm"><span class="mv" id="zv-boundary">无人</span><span class="mk" id="zm-boundary">门磁关闭 · 红外未触发</span></div>
+              <div class="znote" id="zn-boundary">围墙周界无异常</div>
+            </div>
+            <div class="zone" id="zone-water" data-zone="water">
+              <div class="zt">
+                <div class="zi">💧</div>
+                <div><b>水浸检测区域</b><small>配电间 / 机房 · 水浸监测</small></div>
+                <span class="zs" id="zs-water">正常</span>
+              </div>
+              <div class="zm"><span class="mv" id="zv-water">干燥</span><span class="mk">水浸状态</span></div>
+              <div class="znote" id="zn-water">地面无水浸，设备运行正常</div>
+            </div>
+            <div class="zone" id="zone-dorm" data-zone="dorm">
+              <div class="zt">
+                <div class="zi">🚪</div>
+                <div><b>宿舍门口</b><small>宿舍晚归管理 · 3 栋入口</small></div>
+                <span class="zs" id="zs-dorm">正常</span>
+              </div>
+              <div class="zm"><span class="mv" id="zv-dorm">门磁关闭</span><span class="mk">宿舍门磁</span></div>
+              <div class="znote" id="zn-dorm">当前无晚归事件</div>
+            </div>
+          </div>
           <div class="banner ok" id="banner">当前无进行中告警 · 系统运行正常</div>
         </div>
       </div>
@@ -404,22 +394,10 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     pr.className = 'pill' + (s.activeAlarms.length ? ' warn' : '');
     pr.innerHTML = `<i></i>规则引擎 ${s.activeAlarms.length ? '告警中' : '监听中'}`;
 
-    const v = s.values;
-    // hero
-    $('heroSmoke').innerHTML = (v.smoke == null ? '--' : Math.round(v.smoke)) + ' <span style="font-size:13px;font-weight:400">ppm</span>';
-    $('heroSmoke').className = 'v ' + (v.smoke >= CFG.smoke_fire ? 'c-rose' : v.smoke >= CFG.smoke_warn ? 'c-amber' : 'c-cyan');
     // 设备实时状态卡片（4 类感知设备）
     renderDevTiles(s.devices || []);
-
-    // marker / building highlight
-    const hot = v.smoke >= CFG.smoke_warn;
-    const gr = $('grHot');
-    $('roomLab').setAttribute('fill', hot ? 'url(#grHot)' : 'url(#gr)');
-    $('roomLab').setAttribute('stroke', hot ? '#f43f5e' : '#22d3ee');
-    const col = hot ? '#f43f5e' : '#22d3ee';
-    ['ring1','ring2','dotMain'].forEach(i => { $(i).setAttribute('stroke', col); $(i).setAttribute('fill', i === 'dotMain' ? col : 'none'); });
-    $('mkLabel').setAttribute('fill', hot ? '#fda4af' : '#7dd3fc');
-    $('mkLabel').textContent = hot ? '烟雾告警中' : '烟雾探测点';
+    // 四个重点区域：有对应进行中告警则变红，无告警恢复原样
+    renderZones(s);
 
     // banner
     const bn = $('banner');
@@ -433,6 +411,50 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     }
     // rules
     renderRules(s.rules || []);
+  }
+  function renderZones(s){
+    const active = s.activeAlarms || [];
+    const devs = s.devices || [];
+    const getDev = role => devs.find(d => d.role === role) || {};
+    const valsOf = role => (getDev(role).values || {});
+    const alarmOf = (types, prefixes) => active.find(a =>
+      types.indexOf(a.alarmType) >= 0 || prefixes.some(p => String(a.ruleKey || '').indexOf(p) === 0));
+    const setZone = (key, hot, main, mk, note) => {
+      const z = $('zone-' + key);
+      if (!z) return;
+      z.classList.toggle('hot', !!hot);
+      $('zs-' + key).textContent = hot ? '告警中' : '正常';
+      $('zv-' + key).textContent = main;
+      if ($('zm-' + key) && mk != null) $('zm-' + key).textContent = mk;
+      $('zn-' + key).textContent = note || '';
+    };
+    // 实验室 · 火情感知
+    const fv = valsOf('fire');
+    const fa = alarmOf(['火情'], ['fire_']);
+    const smoke = fv.smoke;
+    const smokeTxt = (smoke == null ? '--' : Math.round(smoke)) + ' ppm';
+    setZone('fire', !!fa, fa ? ((smoke != null && smoke >= CFG.smoke_warn) ? smokeTxt : '火情告警') : smokeTxt,
+      '烟雾浓度', fa ? fa.content : '当前无火情告警');
+    // 校园边界 · 边界入侵
+    const bv = valsOf('boundary');
+    const ba = alarmOf(['边界入侵'], ['boundary_']);
+    const bDoor = bv.door === 1 || bv.door === '1';
+    const bPer = !!bv.presence;
+    const bMain = ba ? (ba.level >= 3 ? '双源闯入' : '边界预警') : (bPer ? '有人靠近' : (bDoor ? '门磁打开' : '无人'));
+    setZone('boundary', !!ba, bMain,
+      '门磁' + (bDoor ? '打开' : '关闭') + ' · 红外' + (bPer ? '触发' : '未触发'),
+      ba ? ba.content : '围墙周界无异常');
+    // 水浸检测区域
+    const wv = valsOf('water');
+    const wa = alarmOf(['水浸'], ['water_']);
+    setZone('water', !!wa, wa ? '检测到漏水' : (wv.water ? '检测到漏水' : '干燥'),
+      '水浸状态', wa ? wa.content : '地面无水浸，设备运行正常');
+    // 宿舍门口 · 宿舍晚归
+    const dv = valsOf('dorm');
+    const da = alarmOf(['宿舍晚归'], ['dorm_']);
+    const dDoor = dv.door === 1 || dv.door === '1';
+    setZone('dorm', !!da, da ? '晚归告警' : (dDoor ? '门磁打开' : '门磁关闭'),
+      '宿舍门磁', da ? da.content : '当前无晚归事件');
   }
   const ROLE_IC = {fire:'烟', boundary:'界', water:'水', dorm:'舍', generic:'感'};
   function renderDevTiles(devs){
