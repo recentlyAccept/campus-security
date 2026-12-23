@@ -90,19 +90,38 @@
     if (remotePending && !force) return remotePending;
     var repo = githubRepo();
     if (!repo) return Promise.resolve('');
-    /* 多通道并行竞速：谁先返回最新 config.js 就用谁，单个通道超时/被墙不影响整体速度 */
+    /* 多通道并行获取最新 config.js；拿到候选地址后再探测 /api/health，
+       只采用真正能连通的后端，避免 jsDelivr 等 CDN 的旧缓存把页面带到过期隧道。 */
     var urls = configSources(repo, now);
     urls.push('https://api.github.com/repos/' + repo + '/contents/config.js?ref=main&t=' + now);
     var p = new Promise(function (resolve) {
-      var done = false, pending = urls.length;
-      function finish(base) {
+      var done = false, sourcesPending = urls.length, checksPending = 0, best = '';
+      function allDone() {
+        if (done) return;
+        if (sourcesPending <= 0 && checksPending <= 0) {
+          done = true;
+          if (best) {
+            setApiBase(best);
+            try { sessionStorage.setItem(REMOTE_CFG_KEY, JSON.stringify({ base: best, t: Date.now() })); } catch (e) {}
+          }
+          resolve(best);
+        }
+      }
+      function accept(base) {
         if (done) return;
         done = true;
-        if (base) {
-          setApiBase(base);
-          try { sessionStorage.setItem(REMOTE_CFG_KEY, JSON.stringify({ base: base, t: Date.now() })); } catch (e) {}
-        }
-        resolve(base || '');
+        setApiBase(base);
+        try { sessionStorage.setItem(REMOTE_CFG_KEY, JSON.stringify({ base: base, t: Date.now() })); } catch (e) {}
+        resolve(base);
+      }
+      function probe(base) {
+        if (done) return;
+        checksPending += 1;
+        fetchWithTimeout(base + '/api/health', null, 4000)
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.status === 'UP') accept(base); })
+          .catch(function () {})
+          .then(function () { checksPending -= 1; allDone(); });
       }
       urls.forEach(function (u) {
         var isApi = u.indexOf('api.github.com') > 0;
@@ -112,11 +131,13 @@
             var txt = isApi ? (data && data.content ? decodeBase64Utf8(data.content) : '') : data;
             var base = parseConfigText(txt);
             if (!base) throw new Error('no api base');
-            finish(base);
+            if (!best) best = base;
+            sourcesPending -= 1;
+            probe(base);
           })
           .catch(function () {
-            pending -= 1;
-            if (pending <= 0) finish('');
+            sourcesPending -= 1;
+            allDone();
           });
       });
     });
