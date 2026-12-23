@@ -2,11 +2,31 @@
 (function () {
   var script = document.currentScript;
   var ROOT = script ? new URL('.', script.src).href : new URL('./', location.href).href;
-  var cfg = window.SEC_CONFIG || {};
-  var API_BASE = (cfg.API_BASE || (location.origin + '/sec-api')).replace(/\/+$/, '');
+  var LOCAL_CFG = window.SEC_CONFIG || {};
+  var API_BASE = (LOCAL_CFG.API_BASE || (location.origin + '/sec-api')).replace(/\/+$/, '');
   var TOKEN_KEY = 'sec_portal_token';
   var USER_KEY = 'sec_portal_user';
   var nativeFetch = window.fetch.bind(window);
+
+  /* 同步拉取最新 config.js（带时间戳绕过 CDN/浏览器缓存），用于隧道重连换地址后自动恢复 */
+  function refreshConfig() {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', ROOT + 'config.js?t=' + Date.now(), false);
+      xhr.send(null);
+      if (xhr.status === 200 || xhr.status === 0) {
+        var m = (xhr.responseText || '').match(/API_BASE\s*:\s*["']([^"']+)["']/);
+        if (m && m[1]) {
+          var base = m[1].replace(/\/+$/, '');
+          API_BASE = base;
+          window.SEC_CONFIG = Object.assign({}, LOCAL_CFG, { API_BASE: base });
+          return base;
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+  refreshConfig();
 
   function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
   function getUser() {
@@ -27,12 +47,29 @@
     });
   }
 
-  /* 统一改写 /sec-api 请求：走公网隧道并自动附带登录令牌 */
+  /* 统一改写 /sec-api 请求：走公网隧道并自动附带登录令牌；隧道换地址时自动刷新配置并重试一次 */
+  function doApiFetch(base, suffix, opts, raw, attempt) {
+    return nativeFetch(base + suffix, opts).then(function (res) {
+      if (res.status === 401 && raw.indexOf('/auth/') < 0) {
+        clearSession();
+        if (!document.body || !document.body.dataset.noGuard) {
+          location.replace(ROOT + 'index.html?expired=1');
+        }
+      }
+      return res;
+    }).catch(function () {
+      var fresh = refreshConfig();
+      if (attempt === 0 && fresh && fresh !== base) {
+        return doApiFetch(fresh, suffix, opts, raw, 1);
+      }
+      throw new Error('无法连接后端服务，请确认本机规则引擎与公网隧道已启动');
+    });
+  }
+
   window.fetch = function (input, init) {
     var raw = typeof input === 'string' ? input : ((input && input.url) || '');
     if (raw.indexOf('/sec-api') === 0) {
       var suffix = raw.slice('/sec-api'.length);
-      var url = API_BASE + suffix;
       var opts = {};
       if (init) { for (var k in init) opts[k] = init[k]; }
       var headers = new Headers(opts.headers || {});
@@ -40,17 +77,7 @@
       if (tok) headers.set('Authorization', 'Bearer ' + tok);
       opts.headers = headers;
       opts.cache = 'no-store';
-      return nativeFetch(url, opts).then(function (res) {
-        if (res.status === 401 && raw.indexOf('/auth/') < 0) {
-          clearSession();
-          if (!document.body || !document.body.dataset.noGuard) {
-            location.replace(ROOT + 'index.html?expired=1');
-          }
-        }
-        return res;
-      }).catch(function () {
-        throw new Error('无法连接后端服务，请确认本机规则引擎与公网隧道已启动');
-      });
+      return doApiFetch(API_BASE, suffix, opts, raw, 0);
     }
     return nativeFetch(input, init);
   };
@@ -58,6 +85,8 @@
   var SEC_AUTH = {
     ROOT: ROOT,
     API_BASE: API_BASE,
+    apiBase: function () { return API_BASE; },
+    refreshConfig: refreshConfig,
     user: getUser,
     token: getToken,
     clearSession: clearSession,
@@ -65,11 +94,18 @@
     esc: esc,
 
     login: function (username, password) {
-      return nativeFetch(API_BASE + '/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username, password: password })
-      }).then(function (res) {
+      function doLogin(base, attempt) {
+        return nativeFetch(base + '/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username, password: password })
+        }).catch(function () {
+          var fresh = refreshConfig();
+          if (attempt === 0 && fresh && fresh !== base) return doLogin(fresh, 1);
+          throw new Error('无法连接实时数据服务');
+        });
+      }
+      return doLogin(API_BASE, 0).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
           if (res.ok && data.token) setSession(data.token, data.user);
           return { ok: res.ok, status: res.status, data: data };
