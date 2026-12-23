@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园智能安防 · MQTT 协议模拟控制台</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#e6f1ff;
+    background:#04102a;font-size:14px;min-height:100vh;
+    background-image:
+      radial-gradient(900px 520px at 6% 0%,rgba(37,99,235,.30),transparent 62%),
+      radial-gradient(760px 500px at 96% 10%,rgba(8,145,178,.24),transparent 60%),
+      radial-gradient(700px 500px at 50% 110%,rgba(124,58,237,.18),transparent 62%),
+      linear-gradient(155deg,#04102a 0%,#071c3f 55%,#05142f 100%);
+    background-attachment:fixed;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px);
+    background-size:42px 42px;mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.25));
+  }
+  a{text-decoration:none;color:inherit}
+  button,input,textarea,select{font-family:inherit}
+  .topbar{position:relative;z-index:2;background:rgba(5,18,44,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(94,160,255,.18);
+    padding:15px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .topbar .ttl{display:flex;align-items:center;gap:13px}
+  .topbar .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#38bdf8,#2563eb);box-shadow:0 8px 24px rgba(37,99,235,.45);flex:none}
+  .topbar h1{font-size:20px;letter-spacing:2px;font-weight:800}
+  .topbar .sub{font-size:11.5px;color:#8fb3dd;letter-spacing:1px;margin-top:4px}
+  .topbar .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .clock{font-size:12px;color:#9fc0e8;font-family:Consolas,monospace;margin-right:4px}
+  .navbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;border:1px solid rgba(94,160,255,.3);background:rgba(15,42,88,.45);color:#dbeafe;font-size:12.5px;cursor:pointer;transition:.18s}
+  .navbtn:hover{background:rgba(37,99,235,.35);border-color:#60a5fa}
+  .navbtn.primary{background:#e0f2fe;color:#0b3a9e;border-color:#e0f2fe;font-weight:700}
+  .navbtn.ghost{background:transparent}
+  .user-chip{cursor:default;color:#bfdbfe}
+  .wrap{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:20px 22px 44px}
+  .hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(120deg,rgba(12,35,78,.88),rgba(7,25,58,.72));border:1px solid rgba(94,160,255,.22);border-radius:16px;padding:18px 22px;box-shadow:0 14px 40px rgba(0,0,0,.28);position:relative;overflow:hidden}
+  .hero::after{content:'';position:absolute;right:-80px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.25),transparent 68%);pointer-events:none}
+  .hero .lead{flex:1;min-width:260px;position:relative;z-index:1}
+  .hero h2{font-size:20px;letter-spacing:1.5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .hero h2 .tag{font-size:10px;letter-spacing:2px;padding:4px 8px;border-radius:6px;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;font-weight:600}
+  .hero p{font-size:12.5px;line-height:1.8;color:#a9c7ec;margin-top:8px;max-width:820px}
+  .hero p b{color:#7dd3fc;font-weight:600}
+  .status-pills{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;padding:7px 11px;border-radius:999px;border:1px solid rgba(94,160,255,.25);background:rgba(4,16,40,.6);color:#a9c7ec;white-space:nowrap}
+  .pill i{width:7px;height:7px;border-radius:50%;background:#64748b;display:inline-block}
+  .pill.online i{background:#34d399;box-shadow:0 0 8px #34d399}
+  .pill.offline i{background:#fb7185;box-shadow:0 0 8px #fb7185}
+
+  .layout{display:grid;grid-template-columns:280px minmax(0,1.2fr) minmax(300px,.8fr);gap:16px;margin-top:16px;align-items:start}
+  .card{background:rgba(8,25,56,.78);border:1px solid rgba(94,160,255,.2);border-radius:15px;padding:16px 17px;box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
+  .card h3{font-size:13.5px;font-weight:800;letter-spacing:1px;color:#e0f2fe;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .card h3::before{content:'';width:4px;height:15px;border-radius:2px;background:linear-gradient(#22d3ee,#818cf8);flex:none}
+  .card h3 em{font-style:normal;margin-left:auto;font-size:11px;color:#6f93c2;font-weight:400;letter-spacing:0}
+  .sec-title{font-size:11px;color:#7da6d8;letter-spacing:1.5px;margin:14px 0 8px}
+  /* 设备卡片 */
+  .dev-list{display:flex;flex-direction:column;gap:9px}
+  .dev-item{display:flex;gap:10px;align-items:center;padding:10px 11px;border-radius:11px;border:1px solid rgba(94,160,255,.18);background:rgba(10,28,62,.55);cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+  .dev-item:hover{border-color:rgba(96,165,250,.6);background:rgba(18,45,94,.62)}
+  .dev-item.active{border-color:#38bdf8;background:linear-gradient(120deg,rgba(14,52,104,.9),rgba(8,34,74,.75));box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+  .dev-item .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none;background:rgba(56,189,248,.12);border:1px solid rgba(94,160,255,.22)}
+  .dev-item.fire .ico{background:rgba(251,146,60,.15);border-color:rgba(251,146,60,.4)}
+  .dev-item.boundary .ico{background:rgba(244,63,94,.15);border-color:rgba(244,63,94,.4)}
+  .dev-item.water .ico{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.4)}
+  .dev-item.dorm .ico{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.4)}
+  .dev-item .nm{font-size:12.8px;font-weight:700;color:#e6f1ff;display:flex;align-items:center;gap:5px}
+  .dev-item .sn{font-size:10.5px;color:#7da6d8;font-family:Consolas,monospace;margin-top:3px}
+  .dev-item .cur{font-size:10.5px;color:#93c5fd;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .dev-item .live{position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 7px #34d399}
+  .tpl-list{display:flex;flex-direction:column;gap:7px}
+  .tpl{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:9px;border:1px solid rgba(94,160,255,.18);background:rgba(8,22,52,.55);color:#bfdbfe;font-size:12px;cursor:pointer;text-align:left;transition:.16s;width:100%}
+  .tpl:hover{border-color:#38bdf8;background:rgba(16,48,98,.65)}
+  .tpl.active{border-color:#60a5fa;background:rgba(37,99,235,.25)}
+  .tpl .lv{font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;flex:none;white-space:nowrap}
+  .lv3{background:rgba(244,63,94,.2);color:#fda4af;border:1px solid rgba(244,63,94,.35)}
+  .lv2{background:rgba(245,158,11,.18);color:#fcd34d;border:1px solid rgba(245,158,11,.35)}
+  .lv1{background:rgba(96,165,250,.18);color:#93c5fd;border:1px solid rgba(96,165,250,.35)}
+  .lv0{background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
+  .tpl .tx{flex:1;min-width:0;line-height:1.35}
+  .tpl .tx small{display:block;color:#7397c5;font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 协议编辑 */
+  .kv{display:grid;grid-template-columns:82px 1fr;gap:6px 10px;font-size:12px;line-height:1.55}
+  .kv .k{color:#7da6d8}
+  .kv .v{color:#dbeafe;font-family:Consolas,monospace;word-break:break-all}
+  .kv .v b{color:#7dd3fc;font-weight:600}
+  .field-lab{font-size:11px;color:#7da6d8;letter-spacing:1px;margin:13px 0 6px;display:flex;align-items:center;gap:6px}
+  .field-lab .hint{color:#54759f;letter-spacing:0;margin-left:auto;font-size:10.5px}
+  .topic-row{display:flex;gap:6px}
+  input.topic,textarea.payload,select,input.mini{width:100%;background:rgba(2,12,30,.75);border:1px solid rgba(94,160,255,.28);border-radius:9px;color:#d6f0ff;padding:10px 11px;font-family:Consolas,"Courier New",monospace;font-size:12.5px;outline:none;transition:.18s}
+  input.topic:focus,textarea.payload:focus,input.mini:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.14)}
+  textarea.payload{resize:vertical;min-height:148px;line-height:1.65;tab-size:2}
+  .payload-meta{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap;font-size:11px}
+  .parse-ok{color:#6ee7b7}.parse-err{color:#fda4af}
+  .preview{margin-top:9px;border:1px dashed rgba(94,160,255,.3);border-radius:9px;background:rgba(4,16,40,.55);padding:9px 11px;font-size:11.5px;line-height:1.7;color:#a9c7ec}
+  .preview b{color:#7dd3fc}
+  .preview .effect{color:#fcd34d;font-weight:700}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .btn{border:1px solid transparent;border-radius:9px;padding:9px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:6px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:rgba(15,42,88,.5);border-color:rgba(94,160,255,.28);color:#bfdbfe}
+  .btn.ghost:hover{border-color:#38bdf8;background:rgba(24,64,124,.6)}
+  .btn.send{margin-left:auto;background:linear-gradient(100deg,#38bdf8,#60a5fa 55%,#818cf8);color:#04142f;border:0;padding:10px 20px;box-shadow:0 8px 22px rgba(56,189,248,.3);font-size:13px;letter-spacing:.5px}
+  .btn.send:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+  .result{margin-top:12px;border-radius:11px;padding:11px 13px;font-size:12px;line-height:1.7;display:none;border:1px solid transparent}
+  .result.show{display:block}
+  .result.ok{background:rgba(16,185,129,.12);border-color:rgba(52,211,153,.38);color:#a7f3d0}
+  .result.err{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.4);color:#fecdd3}
+  .result .rt{font-weight:800;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+  .result code{font-family:Consolas,monospace;color:#7dd3fc;word-break:break-all}
+  /* 右侧 */
+  table{width:100%;border-collapse:collapse;font-size:11.8px}
+  th{text-align:left;color:#7da6d8;font-weight:600;padding:6px 7px;border-bottom:1px solid rgba(94,160,255,.2);font-size:11px;letter-spacing:.5px}
+  td{padding:7px;border-bottom:1px dashed rgba(94,160,255,.12);color:#bfdbfe;vertical-align:top;line-height:1.5}
+  tr:last-child td{border-bottom:none}
+  td code{font-family:Consolas,monospace;color:#7dd3fc;font-size:11.5px}
+  .state-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .state-item{border:1px solid rgba(94,160,255,.18);border-radius:10px;background:rgba(6,20,46,.55);padding:9px 10px}
+  .state-item .sl{font-size:10.5px;color:#7da6d8}
+  .state-item .sv{font-size:17px;font-weight:800;font-family:Bahnschrift,Consolas,monospace;margin-top:3px;color:#dbeafe}
+  .state-item.alert{border-color:rgba(244,63,94,.5);background:rgba(76,19,36,.4)}
+  .state-item.alert .sv{color:#fb7185}
+  .state-item.warn{border-color:rgba(245,158,11,.45);background:rgba(66,41,12,.35)}
+  .state-item.warn .sv{color:#fcd34d}
+  .state-item.good .sv{color:#6ee7b7}
+  /* 链路 */
+  .flow{margin-top:16px}
+  .flow-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:4px}
+  .step{position:relative;background:rgba(8,24,54,.65);border:1px solid rgba(94,160,255,.18);border-radius:11px;padding:12px 12px 11px}
+  .step .num{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#04142f;margin-bottom:7px}
+  .step b{font-size:12.3px;color:#e0f2fe;display:block}
+  .step span{display:block;font-size:11px;color:#8fb3dd;line-height:1.6;margin-top:4px}
+  .step code{font-family:Consolas,monospace;color:#7dd3fc;font-size:10.5px;word-break:break-all}
+  .step:not(:last-child)::after{content:'→';position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:#38bdf8;font-weight:800;font-size:14px;z-index:2;background:#04102a;width:14px;text-align:center;line-height:14px;border-radius:50%}
+  /* 协议详情 */
+  .proto-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}
+  .codeblock{background:rgba(2,10,26,.75);border:1px solid rgba(94,160,255,.2);border-radius:10px;padding:11px 13px;font-family:Consolas,monospace;font-size:11.5px;line-height:1.7;color:#bae6fd;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+  .codeblock .c{color:#64748b}.codeblock .k{color:#7dd3fc}.codeblock .s{color:#fcd34d}
+  .note{font-size:11.5px;line-height:1.75;color:#9fc0e8;margin-top:9px}
+  .note b{color:#fcd34d}
+  .dorm-box{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;padding:9px 10px;border-radius:10px;background:rgba(124,58,237,.13);border:1px solid rgba(167,139,250,.3)}
+  .dorm-box input[type=time]{background:rgba(2,12,30,.75);border:1px solid rgba(94,160,255,.28);border-radius:7px;color:#e6f1ff;padding:5px 7px;font-size:11.5px}
+  .dorm-box .lb{font-size:11px;color:#c4b5fd;font-weight:700}
+  .dorm-box .cur{font-size:10.5px;color:#a5b4fc;margin-left:auto}
+  .mini-btn{border:1px solid rgba(167,139,250,.45);background:rgba(124,58,237,.2);color:#ddd6fe;border-radius:7px;padding:5px 9px;font-size:11px;cursor:pointer}
+  .mini-btn:hover{background:rgba(124,58,237,.38)}
+  /* 历史 */
+  .history{margin-top:16px}
+  .hist-list{display:flex;flex-direction:column;gap:7px;max-height:250px;overflow:auto}
+  .hist{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid rgba(94,160,255,.14);border-radius:9px;background:rgba(6,20,46,.48);font-size:11.5px;line-height:1.55}
+  .hist .tm{font-family:Consolas,monospace;color:#6f93c2;flex:none;width:66px}
+  .hist .bd{flex:1;min-width:0}
+  .hist .bd b{color:#7dd3fc}
+  .hist .bd code{display:block;font-family:Consolas,monospace;color:#9fc0e8;font-size:10.5px;word-break:break-all;margin-top:2px}
+  .hist .ok{color:#6ee7b7;flex:none;font-size:11px}
+  .hist .fail{color:#fda4af;flex:none;font-size:11px}
+  .empty{font-size:11.5px;color:#6f93c2;padding:14px 4px;text-align:center}
+  .foot{text-align:center;color:#5d82b3;font-size:11px;letter-spacing:1px;margin-top:22px}
+  @media(max-width:1180px){.layout{grid-template-columns:240px minmax(0,1fr)}.layout>.card:last-child{grid-column:1/-1}.flow-steps{grid-template-columns:repeat(3,1fr)}.step:not(:last-child)::after{display:none}}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}.proto-grid{grid-template-columns:1fr}.flow-steps{grid-template-columns:1fr}.topbar{padding:12px 14px}.wrap{padding:12px 12px 30px}.hero{padding:14px}}
+</style>
+<script src="../config.js?v=3"></script>
+<script src="../auth.js?v=3"></script>
+<script>SEC_AUTH.guard('admin');</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="ttl">
+    <div class="mark">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12v6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg>
+    </div>
+    <div>
+      <h1>MQTT 协议模拟控制台</h1>
+      <div class="sub">PROTOCOL SIMULATOR　|　修改主题 / 载荷关键字 → 真实 MQTT 发布 → FastBee 落库 → 规则引擎研判</div>
+    </div>
+  </div>
+  <div class="right">
+    <span class="clock" id="clock">--</span>
+    <span class="navbtn user-chip" data-portal-user>管理员</span>
+    <a class="navbtn primary" href="index.html">▶ 安防态势大屏</a>
+    <a class="navbtn" href="stats.html">统计报表</a>
+    <a class="navbtn" href="rules.html">规则与报警</a>
+    <a class="navbtn" href="accounts.html">账户管理</a>
+    <a class="navbtn" href="../choose.html">控制台</a>
+    <button class="navbtn ghost" onclick="SEC_AUTH.logout()">退出</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="lead">
+      <h2>模拟设备上报 <span class="tag">MQTT v3.1.1 · 真实接入链路</span></h2>
+      <p>选择设备并修改 <b>主题</b> 或 <b>JSON 载荷关键字</b>，点击发送后会真实发布到 FastBee Broker；平台解析物模型并写入设备影子，规则引擎每秒落库与研判，<b>其他用户扫码登录后即可在大屏、统计报表与规则记录中实时看到</b>。</p>
+    </div>
+    <div class="status-pills">
+      <span class="pill" id="backendPill"><i></i><span>检测实时服务…</span></span>
+      <span class="pill" id="topicPill"><i></i>Broker 127.0.0.1:1883</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- 左：设备与场景 -->
+    <div>
+      <div class="card">
+        <h3>选择模拟设备 <em>4 类场景</em></h3>
+        <div class="dev-list" id="devList"></div>
+        <div class="sec-title">快捷场景模板 <span style="color:#54759f">（点击填充载荷）</span></div>
+        <div class="tpl-list" id="tplList"></div>
+      </div>
+    </div>
+
+    <!-- 中：协议编辑与发送 -->
+    <div class="card">
+      <h3>MQTT 接入参数 <em id="hdrDevice">--</em></h3>
+      <div class="kv" id="connKV"></div>
+
+      <div class="field-lab">发布主题 TOPIC <span class="hint">格式：/&lt;productId&gt;/&lt;serial&gt;/property/post</span></div>
+      <input class="topic" id="topicInput" spellcheck="false" autocomplete="off">
+
+      <div class="field-lab">消息载荷 PAYLOAD <span class="hint">JSON 数组，每个元素含 id / value / remark，value 统一用字符串</span></div>
+      <textarea class="payload" id="payloadInput" spellcheck="false"></textarea>
+      <div class="payload-meta">
+        <span id="parseState" class="parse-ok">正在解析…</span>
+        <span style="color:#54759f">· 可直接修改 "id" 与 "value" 关键字</span>
+      </div>
+      <div class="preview" id="preview">等待输入载荷…</div>
+
+      <div class="actions">
+        <button class="btn ghost" id="btnFormat" type="button">⌘ 格式化 JSON</button>
+        <button class="btn ghost" id="btnReset" type="button">↺ 恢复当前模板</button>
+        <button class="btn send" id="btnSend" type="button">🚀 发送 MQTT 模拟消息</button>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+
+    <!-- 右：物模型与实时状态 -->
+    <div class="card">
+      <h3>物模型关键字 <em id="kwMeta">--</em></h3>
+      <div style="overflow-x:auto"><table id="kwTable"></table></div>
+      <h3 style="margin-top:16px">当前设备实时状态 <em id="stateTime">--</em></h3>
+      <div class="state-grid" id="stateGrid"></div>
+      <div id="dormBox" class="dorm-box" style="display:none">
+        <span class="lb">晚归时段</span>
+        <input type="time" id="dormStart">
+        <span style="color:#a5b4fc">至</span>
+        <input type="time" id="dormEnd">
+        <button class="mini-btn" id="btnDormSave" type="button">保存</button>
+        <button class="mini-btn" id="btnDormNow" type="button">设为当前时段</button>
+        <span class="cur" id="dormCur"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 解析链路 -->
+  <section class="card flow">
+    <h3>FastBee 平台解析 MQTT 的完整链路 <em>从消息发布到其他用户大屏可见</em></h3>
+    <div class="flow-steps">
+      <div class="step"><div class="num">1</div><b>设备发布</b><span>MQTT v3.1.1 连接 Broker，向 <code>/&lt;productId&gt;/&lt;serial&gt;/property/post</code> 发布 JSON 数组。</span></div>
+      <div class="step"><div class="num">2</div><b>Broker 鉴权</b><span>按 <code>clientId = S&amp;&lt;serial&gt;&amp;&lt;productId&gt;&amp;1</code> 与产品 username/password 校验身份。</span></div>
+      <div class="step"><div class="num">3</div><b>物模型解析</b><span>FastBee 校验主题与 <code>id</code> 是否属于该产品物模型，写入 Redis 设备影子 <code>TSLV:&lt;productId&gt;_&lt;serial&gt;</code>。</span></div>
+      <div class="step"><div class="num">4</div><b>规则引擎落库</b><span>sec-agent 每秒轮询影子，有新时间戳就写入 <code>sec_data_record</code> 与 <code>iot_device_log</code>。</span></div>
+      <div class="step"><div class="num">5</div><b>规则与大屏</b><span>按阈值/时段判定告警，写入 <code>sec_alarm_record</code>、声光影子与规则日志，前端轮询后实时刷新。</span></div>
+    </div>
+  </section>
+
+  <!-- 协议详情 -->
+  <section class="proto-grid">
+    <div class="card">
+      <h3>物联网平台解析 MQTT 的具体格式 <em>标准接入规范</em></h3>
+      <div class="codeblock"><span class="c"># 连接参数</span>
+Broker   : <span class="k">127.0.0.1:1883</span>（本机 FastBee 内置 MQTT Broker）
+Protocol : MQTT v3.1.1
+clientId : <span class="k">S&amp;&lt;serial&gt;&amp;&lt;productId&gt;&amp;1</span>   <span class="c"># 例：S&amp;WK-SMOKE-01&amp;89&amp;1</span>
+username : 产品接入凭证（见下方产品表）
+password : 产品接入密码
+
+<span class="c"># 发布主题（设备 → 平台，属性上报）</span>
+<span class="k">/&lt;productId&gt;/&lt;serial&gt;/property/post</span>
+<span class="c"># 示例：/89/WK-SMOKE-01/property/post</span>
+
+<span class="c"># 载荷格式：JSON 数组字符串，value 均为字符串</span>
+[
+  {"id": "smoke",  "value": "850",  "remark": ""},
+  {"id": "battery","value": "88",   "remark": ""}
+]
+
+<span class="c"># 平台内部落库</span>
+Redis   : Redis Hash  <span class="k">TSLV:&lt;productId&gt;_&lt;serial&gt;</span>
+          字段值为双层 JSON 字符串：{"id","name","value","shadow","ts"}
+MySQL   : iot_device_log（平台原生日志）
+          sec_data_record（规则引擎数据记录）</div>
+      <div class="note">布尔/枚举值按平台约定填写：<b>presence / water / alarm</b> 用 <code>"true"</code> 或 <code>"false"</code>；<b>door</b> 用 <code>"0"</code>（关闭）或 <code>"1"</code>（打开）；<b>battery</b> 为 0–100；<b>smoke</b> 为 0–1000 ppm。载荷中不要出现当前设备物模型未声明的 <code>id</code>，否则平台会拒绝解析。</div>
+    </div>
+
+    <div class="card">
+      <h3>四类产品接入凭证与载荷示例 <em>与平台物模型一一对应</em></h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>产品 / 设备</th><th>username / password</th><th>主题与载荷示例</th></tr></thead>
+          <tbody>
+            <tr><td><b>89 火情感知</b><br>WK-SMOKE-01</td><td><code>FastBee</code><br><code>PKECI0D4NK10MB38</code></td><td><code>/89/WK-SMOKE-01/property/post</code><br><code>[{"id":"smoke","value":"850"}]</code></td></tr>
+            <tr><td><b>90 边界入侵</b><br>WK-INTRUDE-01</td><td><code>FastBoundary</code><br><code>FB2026BOUNDARY90</code></td><td><code>/90/WK-INTRUDE-01/property/post</code><br><code>[{"id":"door","value":"1"},{"id":"presence","value":"true"}]</code></td></tr>
+            <tr><td><b>91 水浸监测</b><br>WK-WATER-01</td><td><code>FastWater</code><br><code>FB2026WATER91</code></td><td><code>/91/WK-WATER-01/property/post</code><br><code>[{"id":"water","value":"true"}]</code></td></tr>
+            <tr><td><b>92 宿舍门磁</b><br>WK-DORM-01</td><td><code>FastDorm</code><br><code>FB2026DORM92</code></td><td><code>/92/WK-DORM-01/property/post</code><br><code>[{"id":"door","value":"1"}]</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><b>声光报警：</b>物模型函数 <code>alarm</code> 同样可经 <code>property/post</code> 写入设备影子；发送 <code>{"id":"alarm","value":"true"}</code> 开启，<code>"false"</code> 关闭。<b>宿舍晚归：</b>门磁打开仅在设置时段内才判定晚归；当前时段可在右侧直接调整。</div>
+    </div>
+  </section>
+
+  <!-- 发送历史 -->
+  <section class="card history">
+    <h3>最近发送记录 <em>仅保存在本机浏览器，便于核对</em></h3>
+    <div class="hist-list" id="histList"><div class="empty">还没有发送记录，选择上方场景模板后点击「发送 MQTT 模拟消息」。</div></div>
+  </section>
+
+  <div class="foot">华南商贸职业学院 · 信息学院物联网应用技术教研室　|　校园智能安防系统 · MQTT 协议模拟控制台</div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var DEVICES = {
+    89: {
+      key:'fire', icon:'🔥', name:'火情感知探测器', area:'实验室 / 仓库', serial:'WK-SMOKE-01',
+      username:'FastBee', password:'PKECI0D4NK10MB38',
+      fields:[
+        {id:'smoke', label:'烟雾浓度', fmt:'0–1000 ppm', note:'≥ 预警阈值为 2 级火情预警；≥ 火警阈值为 3 级火警'},
+        {id:'battery', label:'电池电量', fmt:'0–100 %', note:'低于阈值触发 1 级低电量提醒'},
+        {id:'alarm', label:'声光报警', fmt:'true / false', note:'写入设备影子，控制现场声光报警开关'},
+        {id:'silence', label:'静音 60 秒', fmt:'1', note:'声光报警静音指令'}
+      ],
+      templates:[
+        {name:'烟雾预警（2 级）', lv:2, sub:'smoke=520 ppm，battery=90', items:[{id:'smoke',value:'520'},{id:'battery',value:'90'}]},
+        {name:'火警（3 级）', lv:3, sub:'smoke=850 ppm，battery=88', items:[{id:'smoke',value:'850'},{id:'battery',value:'88'}]},
+        {name:'火情恢复（正常）', lv:0, sub:'smoke=200 ppm，battery=92', items:[{id:'smoke',value:'200'},{id:'battery',value:'92'}]},
+        {name:'声光报警开启', lv:2, sub:'alarm=true', items:[{id:'alarm',value:'true'}]},
+        {name:'声光报警关闭', lv:0, sub:'alarm=false', items:[{id:'alarm',value:'false'}]},
+        {name:'低电量提醒（1 级）', lv:1, sub:'battery=12 %', items:[{id:'battery',value:'12'}]}
+      ]
+    },
+    90: {
+      key:'boundary', icon:'🚧', name:'边界入侵探测器', area:'校园围墙 / 周界', serial:'WK-INTRUDE-01',
+      username:'FastBoundary', password:'FB2026BOUNDARY90',
+      fields:[
+        {id:'door', label:'门磁状态', fmt:'0 关闭 / 1 打开', note:'门磁打开或红外触发 → 2 级翻越预警'},
+        {id:'presence', label:'人体存在', fmt:'true / false', note:'红外检测到有人；与门磁同时为真 → 3 级闯入'},
+        {id:'battery', label:'电池电量', fmt:'0–100 %', note:'低于阈值触发 1 级低电量提醒'},
+        {id:'alarm', label:'声光报警', fmt:'true / false', note:'写入设备影子，控制现场声光报警开关'},
+        {id:'silence', label:'静音 60 秒', fmt:'1', note:'声光报警静音指令'}
+      ],
+      templates:[
+        {name:'边界翻越预警（2 级）', lv:2, sub:'presence=true，door=0', items:[{id:'door',value:'0'},{id:'presence',value:'true'},{id:'battery',value:'86'}]},
+        {name:'双源确认闯入（3 级）', lv:3, sub:'door=1 且 presence=true', items:[{id:'door',value:'1'},{id:'presence',value:'true'},{id:'battery',value:'85'}]},
+        {name:'边界恢复正常', lv:0, sub:'door=0，presence=false', items:[{id:'door',value:'0'},{id:'presence',value:'false'},{id:'battery',value:'88'}]},
+        {name:'声光报警开启', lv:2, sub:'alarm=true', items:[{id:'alarm',value:'true'}]},
+        {name:'声光报警关闭', lv:0, sub:'alarm=false', items:[{id:'alarm',value:'false'}]},
+        {name:'低电量提醒（1 级）', lv:1, sub:'battery=12 %', items:[{id:'battery',value:'12'}]}
+      ]
+    },
+    91: {
+      key:'water', icon:'💧', name:'水浸监测传感器', area:'配电间 / 机房', serial:'WK-WATER-01',
+      username:'FastWater', password:'FB2026WATER91',
+      fields:[
+        {id:'water', label:'水浸状态', fmt:'true 漏水 / false 正常', note:'water=true → 3 级水浸告警'},
+        {id:'battery', label:'电池电量', fmt:'0–100 %', note:'低于阈值触发 1 级低电量提醒'},
+        {id:'alarm', label:'声光报警', fmt:'true / false', note:'写入设备影子，控制现场声光报警开关'},
+        {id:'silence', label:'静音 60 秒', fmt:'1', note:'声光报警静音指令'}
+      ],
+      templates:[
+        {name:'水浸告警（3 级）', lv:3, sub:'water=true，battery=80', items:[{id:'water',value:'true'},{id:'battery',value:'80'}]},
+        {name:'水浸恢复正常', lv:0, sub:'water=false，battery=91', items:[{id:'water',value:'false'},{id:'battery',value:'91'}]},
+        {name:'声光报警开启', lv:2, sub:'alarm=true', items:[{id:'alarm',value:'true'}]},
+        {name:'声光报警关闭', lv:0, sub:'alarm=false', items:[{id:'alarm',value:'false'}]},
+        {name:'低电量提醒（1 级）', lv:1, sub:'battery=12 %', items:[{id:'battery',value:'12'}]}
+      ]
+    },
+    92: {
+      key:'dorm', icon:'🚪', name:'宿舍门磁传感器', area:'学生宿舍', serial:'WK-DORM-01',
+      username:'FastDorm', password:'FB2026DORM92',
+      fields:[
+        {id:'door', label:'门磁状态', fmt:'0 关闭 / 1 打开', note:'晚归时段内 door=1 → 2 级宿舍晚归预警'},
+        {id:'battery', label:'电池电量', fmt:'0–100 %', note:'低于阈值触发 1 级低电量提醒'},
+        {id:'alarm', label:'声光报警', fmt:'true / false', note:'写入设备影子，控制现场声光报警开关'},
+        {id:'silence', label:'静音 60 秒', fmt:'1', note:'声光报警静音指令'}
+      ],
+      templates:[
+        {name:'宿舍晚归开门（2 级）', lv:2, sub:'door=1，battery=78', items:[{id:'door',value:'1'},{id:'battery',value:'78'}]},
+        {name:'关门恢复正常', lv:0, sub:'door=0，battery=90', items:[{id:'door',value:'0'},{id:'battery',value:'90'}]},
+        {name:'声光报警开启', lv:2, sub:'alarm=true', items:[{id:'alarm',value:'true'}]},
+        {name:'声光报警关闭', lv:0, sub:'alarm=false', items:[{id:'alarm',value:'false'}]},
+        {name:'低电量提醒（1 级）', lv:1, sub:'battery=12 %', items:[{id:'battery',value:'12'}]}
+      ]
+    }
+  };
+  var state = { pid: 89, tpl: 0, settings: null, devices: [], sending: false };
+  var HIST_KEY = 'sec_sim_history_v1';
+
+  function esc(s){ return SEC_AUTH.esc(s == null ? '' : s); }
+  function nowStr(){ var d=new Date(); function p(n){return n<10?'0'+n:n;} return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
+
+  /* 时钟 */
+  setInterval(function(){
+    var d = new Date();
+    function p(n){ return n<10?'0'+n:n; }
+    $('clock').textContent = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }, 1000);
+  $('clock').textContent = new Date().toLocaleTimeString('zh-CN', {hour12:false});
+
+  /* 后端在线检测 */
+  function checkBackend(){
+    SEC_AUTH.apiGet('/health').then(function(){
+      var el=$('backendPill'); el.className='pill online'; el.querySelector('span').textContent='实时服务在线';
+    }).catch(function(){
+      var el=$('backendPill'); el.className='pill offline'; el.querySelector('span').textContent='实时服务未连接';
+    });
+  }
+  checkBackend(); setInterval(checkBackend, 12000);
+
+  /* 读取设置 */
+  function loadSettings(){
+    return SEC_AUTH.apiGet('/settings').then(function(d){
+      state.settings = d.settings || {};
+      renderDorm();
+    }).catch(function(){});
+  }
+
+  /* 设备列表 */
+  function renderDevList(){
+    var box = $('devList'); box.innerHTML='';
+    Object.keys(DEVICES).forEach(function(k){
+      var d = DEVICES[k];
+      var dev = state.devices.find(function(x){ return String(x.productId) === String(k); });
+      var cur = '--';
+      if (dev && dev.values) {
+        if (d.key==='fire' && dev.values.smoke!=null) cur = '烟雾 '+dev.values.smoke+' ppm';
+        else if (d.key==='boundary') cur = '门磁 '+(dev.values.door?1:0)+' · 人体 '+(dev.values.presence?'有人':'无');
+        else if (d.key==='water') cur = dev.values.water ? '检测到漏水' : '干燥正常';
+        else if (d.key==='dorm') cur = '门磁 '+(dev.values.door?'打开':'关闭');
+      }
+      var el = document.createElement('div');
+      el.className = 'dev-item '+d.key+(String(state.pid)===String(k)?' active':'');
+      el.innerHTML = '<span class="live"></span><div class="ico">'+d.icon+'</div><div style="min-width:0"><div class="nm">'+esc(d.name)+'</div><div class="sn">#'+k+' · '+esc(d.serial)+'</div><div class="cur">'+esc(cur)+'</div></div>';
+      el.onclick = function(){ selectDevice(parseInt(k,10), 0); };
+      box.appendChild(el);
+    });
+  }
+
+  /* 模板列表 */
+  function renderTplList(){
+    var box = $('tplList'); box.innerHTML='';
+    var d = DEVICES[state.pid];
+    d.templates.forEach(function(t, idx){
+      var b = document.createElement('button');
+      b.type='button'; b.className='tpl'+(state.tpl===idx?' active':'');
+      var lvCls = t.lv===3?'lv3':t.lv===2?'lv2':t.lv===1?'lv1':'lv0';
+      var lvText = t.lv===3?'3级':t.lv===2?'2级':t.lv===1?'1级':'正常';
+      b.innerHTML = '<span class="lv '+lvCls+'">'+lvText+'</span><span class="tx">'+esc(t.name)+'<small>'+esc(t.sub)+'</small></span>';
+      b.onclick = function(){ applyTemplate(idx); };
+      box.appendChild(b);
+    });
+  }
+
+  function applyTemplate(idx, silent){
+    var d = DEVICES[state.pid];
+    state.tpl = idx;
+    var items = d.templates[idx].items.map(function(x){ return {id:x.id, value:String(x.value), remark:''}; });
+    $('payloadInput').value = JSON.stringify(items, null, 2);
+    if (!silent) {
+      var act = $('tplList').querySelectorAll('.tpl');
+      act.forEach(function(el, i){ el.className = 'tpl'+(i===idx?' active':''); });
+      updatePreview();
+    }
+  }
+
+  function renderConn(){
+    var d = DEVICES[state.pid];
+    var dev = state.devices.find(function(x){ return String(x.productId) === String(state.pid); });
+    $('hdrDevice').textContent = '#' + state.pid + ' ' + d.name + (dev ? ' · ' + (dev.name || '') : '');
+    $('topicInput').value = '/' + state.pid + '/' + d.serial + '/property/post';
+    $('connKV').innerHTML =
+      '<div class="k">Broker</div><div class="v"><b>127.0.0.1:1883</b> · MQTT v3.1.1</div>'+
+      '<div class="k">clientId</div><div class="v">S&amp;'+esc(d.serial)+'&amp;'+state.pid+'&amp;1</div>'+
+      '<div class="k">username</div><div class="v">'+esc(d.username)+'</div>'+
+      '<div class="k">password</div><div class="v">'+esc(d.password)+'</div>'+
+      '<div class="k">设备位置</div><div class="v">'+esc(d.area)+' · 设备ID '+(dev?dev.deviceId:'-')+'</div>';
+  }
+
+  function renderKw(){
+    var d = DEVICES[state.pid];
+    $('kwMeta').textContent = '#' + state.pid + ' · ' + d.serial;
+    var html = '<thead><tr><th>关键字 id</th><th>含义</th><th>取值 / 单位</th><th>规则影响</th></tr></thead><tbody>';
+    d.fields.forEach(function(f){
+      html += '<tr><td><code>'+esc(f.id)+'</code></td><td>'+esc(f.label)+'</td><td>'+esc(f.fmt)+'</td><td>'+esc(f.note)+'</td></tr>';
+    });
+    html += '</tbody>';
+    $('kwTable').innerHTML = html;
+  }
+
+  function renderState(){
+    var d = DEVICES[state.pid];
+    var dev = state.devices.find(function(x){ return String(x.productId) === String(state.pid); });
+    var v = (dev && dev.values) ? dev.values : {};
+    var items = [];
+    if (d.key==='fire' && v.smoke!=null) {
+      var lv = lvOfSmoke(v.smoke);
+      items.push({l:'烟雾浓度', val:v.smoke+' ppm', cls: lv>=3?'alert':lv===2?'warn':''});
+    }
+    if (d.key==='boundary') {
+      items.push({l:'门磁状态', val: v.door ? '打开' : '关闭', cls: v.door?'warn':''});
+      items.push({l:'人体存在', val: v.presence ? '检测到有人' : '无人', cls: v.presence?'warn':''});
+    }
+    if (d.key==='water') {
+      items.push({l:'水浸状态', val: v.water ? '检测到漏水' : '干燥正常', cls: v.water?'alert':'good'});
+    }
+    if (d.key==='dorm') {
+      items.push({l:'门磁状态', val: v.door ? '打开' : '关闭', cls: v.door?'warn':''});
+    }
+    if (v.battery!=null) items.push({l:'电池电量', val:v.battery+' %', cls: v.battery < 20 ? 'warn' : ''});
+    items.push({l:'声光报警', val: v.alarm ? '开启' : '关闭', cls: v.alarm ? 'alert' : 'good'});
+    $('stateGrid').innerHTML = items.map(function(x){
+      return '<div class="state-item '+x.cls+'"><div class="sl">'+x.l+'</div><div class="sv">'+esc(x.val)+'</div></div>';
+    }).join('');
+    $('stateTime').textContent = (dev && dev.values && dev.values.ts) ? '更新 ' + dev.values.ts : '等待数据';
+  }
+
+  function lvOfSmoke(smoke){
+    var s = state.settings || {};
+    if (smoke >= (parseInt(s.smoke_fire,10)||800)) return 3;
+    if (smoke >= (parseInt(s.smoke_warn,10)||500)) return 2;
+    return 0;
+  }
+
+  function renderDorm(){
+    var d = DEVICES[state.pid];
+    var box = $('dormBox');
+    if (d.key !== 'dorm') { box.style.display='none'; return; }
+    box.style.display='flex';
+    var s = state.settings || {};
+    $('dormStart').value = s.dorm_start || '22:30';
+    $('dormEnd').value = s.dorm_end || '06:00';
+    $('dormCur').textContent = '当前生效：' + (s.dorm_start||'22:30') + '–' + (s.dorm_end||'06:00');
+  }
+
+  function parsePayload(){
+    var txt = $('payloadInput').value.trim();
+    if (!txt) return {ok:false, error:'载荷不能为空'};
+    try {
+      var obj = JSON.parse(txt);
+      if (!Array.isArray(obj)) return {ok:false, error:'载荷需为 JSON 数组 [ {...} ]'};
+      if (!obj.length) return {ok:false, error:'载荷数组不能为空'};
+      var d = DEVICES[state.pid];
+      var allowed = d.fields.map(function(f){ return f.id; });
+      for (var i=0;i<obj.length;i++) {
+        if (!obj[i] || typeof obj[i] !== 'object') return {ok:false, error:'第 '+(i+1)+' 项必须是对象'};
+        var id = String(obj[i].id || '');
+        if (!id) return {ok:false, error:'第 '+(i+1)+' 项缺少 id 关键字'};
+        if (allowed.indexOf(id) < 0) return {ok:false, error:'关键字 "'+id+'" 不属于 '+d.name+'，可用：'+allowed.join(' / ')};
+        if (obj[i].value === undefined || obj[i].value === null || String(obj[i].value)==='') return {ok:false, error:'关键字 "'+id+'" 缺少 value'};
+      }
+      return {ok:true, items:obj};
+    } catch(e) {
+      return {ok:false, error:'JSON 语法错误：'+e.message};
+    }
+  }
+
+  function inWindow(start, end, now){
+    function m(t){ var a=(t||'').split(':'); return parseInt(a[0],10)*60+parseInt(a[1],10); }
+    var a=m(start), b=m(end), n=now.getHours()*60+now.getMinutes();
+    if (isNaN(a)||isNaN(b)||a===b) return false;
+    return a < b ? (n>=a && n<b) : (n>=a || n<b);
+  }
+
+  function effectText(items){
+    var d = DEVICES[state.pid], s = state.settings || {};
+    var map = {}; items.forEach(function(it){ map[it.id] = String(it.value).toLowerCase(); });
+    var parts = [];
+    if (d.key==='fire' && map.smoke!==undefined) {
+      var n = parseInt(map.smoke,10);
+      var warn = parseInt(s.smoke_warn,10)||500, fire = parseInt(s.smoke_fire,10)||800, rec = parseInt(s.smoke_recover,10)||450;
+      if (n >= fire) parts.push('🔥 判定为 <span class="effect">3 级火警</span>（≥ '+fire+' ppm）');
+      else if (n >= warn) parts.push('⚠️ 判定为 <span class="effect">2 级火情预警</span>（≥ '+warn+' ppm）');
+      else if (n < rec) parts.push('✅ 低于恢复阈值 '+rec+' ppm，已有火情告警将<span class="effect">自动恢复</span>');
+      else parts.push('当前处于恢复阈值与预警阈值之间，不新触发告警');
+    }
+    if (d.key==='boundary') {
+      var dr = map.door==='1'||map.door==='true', pr = map.presence==='true'||map.presence==='1';
+      if (dr && pr) parts.push('🚨 门磁 + 红外双源确认 → <span class="effect">3 级边界闯入</span>');
+      else if (dr || pr) parts.push('⚠️ 检测到异常 → <span class="effect">2 级翻越预警</span>');
+      else parts.push('✅ 边界恢复正常，已有告警将自动恢复');
+    }
+    if (d.key==='water') {
+      if (map.water==='true'||map.water==='1') parts.push('🚨 water=true → <span class="effect">3 级水浸告警</span>');
+      else parts.push('✅ 水浸恢复正常，已有告警将自动恢复');
+    }
+    if (d.key==='dorm') {
+      var open = map.door==='1'||map.door==='true';
+      if (!open) parts.push('✅ 门磁关闭，晚归告警将自动恢复');
+      else {
+        var ok = inWindow(s.dorm_start||'22:30', s.dorm_end||'06:00', new Date());
+        if (ok) parts.push('🟣 当前在晚归时段内 → <span class="effect">2 级宿舍晚归预警</span>');
+        else parts.push('⚠️ 当前不在晚归时段（'+(s.dorm_start||'22:30')+'–'+(s.dorm_end||'06:00')+'），<span class="effect">不会触发晚归</span>；可调整右侧时段');
+      }
+    }
+    if (map.battery!==undefined) {
+      var b = parseInt(map.battery,10), bt = parseInt(s.battery_threshold,10)||20;
+      if (b < bt) parts.push('🔋 电量 '+b+'% < '+bt+'% → <span class="effect">1 级低电量提醒</span>');
+    }
+    if (map.alarm!==undefined) {
+      parts.push(map.alarm==='true'||map.alarm==='1' ? '🔔 声光报警将<span class="effect">开启</span>（写入设备影子 alarm=true）' : '🔕 声光报警将<span class="effect">关闭</span>（alarm=false）');
+    }
+    if (map.silence!==undefined) parts.push('🔇 下发静音指令，声光报警将关闭');
+    if (!parts.length) parts.push('将更新设备影子并写入平台数据记录，不触发告警');
+    return parts.join('；');
+  }
+
+  function updatePreview(){
+    var p = parsePayload();
+    var el = $('parseState');
+    if (!p.ok) {
+      el.className = 'parse-err'; el.textContent = '✗ ' + p.error;
+      $('preview').innerHTML = '载荷校验未通过，请修改后再发送。';
+      return;
+    }
+    var d = DEVICES[state.pid], allowed = d.fields.map(function(f){ return f.id; });
+    var unknown = [];
+    p.items.forEach(function(it){ if (allowed.indexOf(String(it.id)) < 0) unknown.push(it.id); });
+    if (unknown.length) {
+      el.className = 'parse-err'; el.textContent = '✗ 未知关键字：' + unknown.join(', ');
+      $('preview').innerHTML = '当前设备可用关键字：<b>' + allowed.join('</b> / <b>') + '</b>';
+      return;
+    }
+    el.className = 'parse-ok';
+    el.textContent = '✓ JSON 有效 · ' + p.items.length + ' 个属性：' + p.items.map(function(it){ return it.id + '=' + it.value; }).join('，');
+    $('preview').innerHTML = '<div><b>预计规则效果：</b>' + effectText(p.items) + '</div>' +
+      '<div style="margin-top:4px;color:#7397c5">主题：<code style="color:#7dd3fc">' + esc($('topicInput').value) + '</code> · 发布后将写入 FastBee 设备影子与平台数据记录</div>';
+  }
+
+  /* 设备切换 */
+  function selectDevice(pid, tplIdx){
+    if (!$('dormBox')) return;
+    if (DEVICES[pid].key === 'dorm') { /* 保留当前设置 */ }
+    state.pid = pid;
+    state.tpl = tplIdx || 0;
+    renderDevList(); renderTplList(); renderConn(); renderKw(); renderState(); renderDorm();
+    applyTemplate(state.tpl, true);
+    updatePreview();
+    var res = $('result'); res.className = 'result';
+  }
+
+  function refreshDevices(){
+    return SEC_AUTH.apiGet('/devices').then(function(d){
+      state.devices = d.rows || [];
+      renderDevList(); renderState(); renderConn();
+    }).catch(function(){});
+  }
+
+  /* 发送 */
+  function send(){
+    if (state.sending) return;
+    var p = parsePayload();
+    if (!p.ok) { showResult(false, p.error); return; }
+    var topic = $('topicInput').value.trim();
+    var d = DEVICES[state.pid];
+    var expected = '/' + state.pid + '/' + d.serial + '/property/post';
+    if (topic !== expected) {
+      showResult(false, '主题与当前设备不匹配，应为 ' + expected + '（如需修改请保持 /productId/serial/property/post 结构）');
+      return;
+    }
+    state.sending = true;
+    var btn = $('btnSend'); btn.disabled = true; btn.textContent = '⏳ 正在发布 MQTT…';
+    var resEl = $('result'); resEl.className = 'result';
+    SEC_AUTH.apiSend('/sim/mqtt', 'POST', { productId: state.pid, topic: topic, payload: $('payloadInput').value }).then(function(r){
+      showResult(true, r);
+      addHistory({
+        t: nowStr(), device: d.name, serial: d.serial, topic: r.topic || topic,
+        payload: r.payload || $('payloadInput').value, ok: true,
+        msg: r.latestRecord ? ('最新入库：' + r.latestRecord.name + ' ' + r.latestRecord.value + ' · ' + (r.values.alarm ? '声光开启' : '声光关闭')) : r.msg
+      });
+      refreshDevices();
+      loadSettings();
+    }).catch(function(e){
+      showResult(false, e.message || '发送失败');
+      addHistory({ t: nowStr(), device: d.name, serial: d.serial, topic: topic, payload: $('payloadInput').value, ok: false, msg: e.message || '发送失败' });
+    }).then(function(){
+      state.sending = false; btn.disabled = false; btn.textContent = '🚀 发送 MQTT 模拟消息';
+    });
+  }
+
+  function showResult(ok, r){
+    var el = $('result'); el.className = 'result show ' + (ok ? 'ok' : 'err');
+    if (ok) {
+      var rec = r.latestRecord ? (r.latestRecord.name + ' = ' + r.latestRecord.value + '（' + r.latestRecord.ts + '）') : '—';
+      el.innerHTML = '<div class="rt">✅ MQTT 发布成功，平台已解析并落库</div>' +
+        '<div>主题：<code>' + esc(r.topic) + '</code></div>' +
+        '<div>设备：' + esc(r.device.name) + ' · <code>' + esc(r.device.serial) + '</code> · 设备影子时间 <code>' + esc(r.shadowTs || '--') + '</code></div>' +
+        '<div>最新数据记录：' + esc(rec) + ' · 声光报警：<b>' + (r.values && r.values.alarm ? '开启' : '关闭') + '</b></div>' +
+        '<div style="margin-top:5px;color:#6ee7b7">其他已登录用户会在 1–5 秒内于大屏 / 统计报表 / 规则记录中看到此次变化。</div>';
+    } else {
+      el.innerHTML = '<div class="rt">✗ 发送失败</div><div>' + esc(r) + '</div>';
+    }
+  }
+
+  /* 历史 */
+  function loadHist(){
+    try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch(e){ return []; }
+  }
+  function addHistory(item){
+    var arr = loadHist(); arr.unshift(item); arr = arr.slice(0, 12);
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); } catch(e){}
+    renderHist();
+  }
+  function renderHist(){
+    var arr = loadHist(), box = $('histList');
+    if (!arr.length) { box.innerHTML = '<div class="empty">还没有发送记录，选择上方场景模板后点击「发送 MQTT 模拟消息」。</div>'; return; }
+    box.innerHTML = arr.map(function(h){
+      return '<div class="hist"><span class="tm">'+esc(h.t)+'</span><div class="bd"><b>'+esc(h.device)+'</b> · '+esc(h.serial)+' <span style="color:#7397c5">· '+esc(h.msg)+'</span><code>'+esc(h.topic)+'　'+esc(h.payload)+'</code></div><span class="'+(h.ok?'ok':'fail')+'">'+(h.ok?'成功':'失败')+'</span></div>';
+    }).join('');
+  }
+
+  /* 晚归时段 */
+  function saveDorm(start, end){
+    return SEC_AUTH.apiSend('/settings', 'POST', { dorm_start: start, dorm_end: end }).then(function(d){
+      state.settings = d.settings || state.settings;
+      renderDorm(); updatePreview();
+    }).catch(function(e){ alert('保存晚归时段失败：' + (e.message || e)); });
+  }
+
+  $('btnDormSave').onclick = function(){
+    var a = $('dormStart').value, b = $('dormEnd').value;
+    if (!a || !b) { alert('请选择开始和结束时间'); return; }
+    saveDorm(a, b);
+  };
+  $('btnDormNow').onclick = function(){
+    var d = new Date();
+    function fmt(mins){ mins = ((mins % 1440) + 1440) % 1440; var h=Math.floor(mins/60), m=mins%60; return (h<10?'0'+h:h)+':'+(m<10?'0'+m:m); }
+    var nowM = d.getHours()*60 + d.getMinutes();
+    var start = fmt(nowM - 60), end = fmt(nowM + 120);
+    $('dormStart').value = start; $('dormEnd').value = end;
+    saveDorm(start, end);
+  };
+
+  $('btnFormat').onclick = function(){
+    try { $('payloadInput').value = JSON.stringify(JSON.parse($('payloadInput').value), null, 2); } catch(e) { showResult(false, 'JSON 语法错误，无法格式化：' + e.message); }
+    updatePreview();
+  };
+  $('btnReset').onclick = function(){ applyTemplate(state.tpl); };
+  $('btnSend').onclick = send;
+  $('payloadInput').addEventListener('input', updatePreview);
+  $('topicInput').addEventListener('input', updatePreview);
+
+  /* 启动 */
+  renderDevList(); renderTplList(); renderConn(); renderKw(); renderState(); renderDorm();
+  applyTemplate(0, true); updatePreview(); renderHist();
+  loadSettings().then(function(){ refreshDevices(); updatePreview(); });
+  setInterval(function(){ refreshDevices(); loadSettings(); }, 5000);
+})();
+</script>
+</body>
+</html>
