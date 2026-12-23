@@ -199,8 +199,8 @@ body::before{
 </div>
 <div class="foot-note">华南商贸职业学院 · 信息学院物联网应用技术教研室　|　校园智能安防系统 演示原型</div>
 
-<script src="config.js?v=3"></script>
-<script src="auth.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="auth.v4.js?v=1"></script>
 <script src="qrcode.min.js"></script>
 <script>
 (function(){
@@ -235,10 +235,22 @@ body::before{
   }
   if (/[?&]expired=1/.test(location.search)) showBanner('warn', '请先登录，或登录已过期，请重新输入账号密码。');
 
-  // 后端连通性检测（隧道重连后自动刷新配置并重试）
+  // 后端连通性检测（隧道换地址时自动刷新配置并重试）
   var backendTimer = null;
   function checkBackend() {
     var el = $('backendState');
+    if (SEC_AUTH.checkHealth) {
+      SEC_AUTH.checkHealth()
+        .then(function(d){
+          el.className = 'backend-state online';
+          el.querySelector('span').textContent = '实时数据服务在线 · ' + (d.time || '');
+        })
+        .catch(function(){
+          el.className = 'backend-state offline';
+          el.querySelector('span').textContent = '实时数据服务未连接：正在等待隧道恢复，请稍候或刷新页面…';
+        });
+      return;
+    }
     if (SEC_AUTH.refreshConfig) SEC_AUTH.refreshConfig();
     var base = SEC_AUTH.apiBase ? SEC_AUTH.apiBase() : ((window.SEC_CONFIG && window.SEC_CONFIG.API_BASE) || '');
     if (!base) { el.className='backend-state offline'; el.querySelector('span').textContent='未配置实时数据服务地址'; return; }
