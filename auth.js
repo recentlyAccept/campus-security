@@ -40,13 +40,42 @@
   refreshConfig();
 
   /* GitHub Pages 的 config.js 会被 CDN 缓存约 10 分钟；隧道地址变化时，
-     通过 GitHub 公开 Contents API 直接读取仓库最新 config.js，完全绕开 Pages CDN。 */
+     依次从 raw.githubusercontent / ghproxy / jsDelivr / GitHub Contents API 读取仓库最新 config.js，
+     完全绕开 Pages CDN。GitHub API 未登录有每小时 60 次的 IP 限额，所以只作为最后的兜底。 */
   function githubRepo() {
     var m = (location.hostname || '').match(/^([^.]+)\.github\.io$/i);
     if (!m) return '';
     var seg = (location.pathname || '').split('/').filter(Boolean)[0];
     if (!seg) return '';
     return m[1] + '/' + seg;
+  }
+
+  function fetchWithTimeout(url, opts, ms) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 6000);
+    var o = Object.assign({ cache: 'no-store', signal: ctrl ? ctrl.signal : undefined }, opts || {});
+    return nativeFetch(url, o).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res;
+    }, function (err) { clearTimeout(timer); throw err; });
+  }
+
+  function configSources(repo, now) {
+    var ts = '?t=' + now;
+    var list = [
+      'https://raw.githubusercontent.com/' + repo + '/main/config.js' + ts,
+      'https://ghproxy.net/https://raw.githubusercontent.com/' + repo + '/main/config.js' + ts,
+      'https://cdn.jsdelivr.net/gh/' + repo + '@main/config.js' + ts
+    ];
+    return list;
+  }
+
+  function decodeBase64Utf8(b64) {
+    var bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return window.TextDecoder ? new TextDecoder('utf-8').decode(bytes) : bin;
   }
 
   var remotePending = null;
@@ -61,33 +90,26 @@
     if (remotePending && !force) return remotePending;
     var repo = githubRepo();
     if (!repo) return Promise.resolve('');
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6500);
-    var p = nativeFetch('https://api.github.com/repos/' + repo + '/contents/config.js?ref=main&t=' + now, {
-      cache: 'no-store',
-      headers: { 'Accept': 'application/vnd.github+json' },
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function (res) {
-      clearTimeout(timer);
-      if (!res.ok) throw new Error('github api ' + res.status);
-      return res.json();
-    }).then(function (data) {
-      if (!data || !data.content) return '';
-      var b64 = String(data.content).replace(/\s+/g, '');
-      var bin = atob(b64);
-      var bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      var txt = window.TextDecoder ? new TextDecoder('utf-8').decode(bytes) : bin;
-      var base = parseConfigText(txt);
-      if (base) {
-        setApiBase(base);
-        try { sessionStorage.setItem(REMOTE_CFG_KEY, JSON.stringify({ base: base, t: Date.now() })); } catch (e) {}
-      }
-      return base;
-    }).catch(function () {
-      clearTimeout(timer);
-      return '';
-    });
+    var urls = configSources(repo, now);
+    urls.push('https://api.github.com/repos/' + repo + '/contents/config.js?ref=main&t=' + now);
+    var idx = 0;
+    function tryNext() {
+      if (idx >= urls.length) return Promise.resolve('');
+      var u = urls[idx++];
+      var isApi = u.indexOf('api.github.com') > 0;
+      return fetchWithTimeout(u, isApi ? { headers: { 'Accept': 'application/vnd.github+json' } } : null, 6000)
+        .then(function (res) { return isApi ? res.json() : res.text(); })
+        .then(function (data) {
+          var txt = isApi ? (data && data.content ? decodeBase64Utf8(data.content) : '') : data;
+          var base = parseConfigText(txt);
+          if (!base) throw new Error('no api base');
+          setApiBase(base);
+          try { sessionStorage.setItem(REMOTE_CFG_KEY, JSON.stringify({ base: base, t: Date.now() })); } catch (e) {}
+          return base;
+        })
+        .catch(function () { return tryNext(); });
+    }
+    var p = tryNext().catch(function () { return ''; });
     remotePending = p;
     p.then(function () { if (remotePending === p) remotePending = null; });
     return p;
