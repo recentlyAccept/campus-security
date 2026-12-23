@@ -84,32 +84,42 @@
     if (!force) {
       try {
         var c = JSON.parse(sessionStorage.getItem(REMOTE_CFG_KEY) || 'null');
-        if (c && c.base && c.t && now - c.t < 90000) return Promise.resolve(c.base);
+        if (c && c.base && c.t && now - c.t < 30000) return Promise.resolve(c.base);
       } catch (e) {}
     }
     if (remotePending && !force) return remotePending;
     var repo = githubRepo();
     if (!repo) return Promise.resolve('');
+    /* 多通道并行竞速：谁先返回最新 config.js 就用谁，单个通道超时/被墙不影响整体速度 */
     var urls = configSources(repo, now);
     urls.push('https://api.github.com/repos/' + repo + '/contents/config.js?ref=main&t=' + now);
-    var idx = 0;
-    function tryNext() {
-      if (idx >= urls.length) return Promise.resolve('');
-      var u = urls[idx++];
-      var isApi = u.indexOf('api.github.com') > 0;
-      return fetchWithTimeout(u, isApi ? { headers: { 'Accept': 'application/vnd.github+json' } } : null, 6000)
-        .then(function (res) { return isApi ? res.json() : res.text(); })
-        .then(function (data) {
-          var txt = isApi ? (data && data.content ? decodeBase64Utf8(data.content) : '') : data;
-          var base = parseConfigText(txt);
-          if (!base) throw new Error('no api base');
+    var p = new Promise(function (resolve) {
+      var done = false, pending = urls.length;
+      function finish(base) {
+        if (done) return;
+        done = true;
+        if (base) {
           setApiBase(base);
           try { sessionStorage.setItem(REMOTE_CFG_KEY, JSON.stringify({ base: base, t: Date.now() })); } catch (e) {}
-          return base;
-        })
-        .catch(function () { return tryNext(); });
-    }
-    var p = tryNext().catch(function () { return ''; });
+        }
+        resolve(base || '');
+      }
+      urls.forEach(function (u) {
+        var isApi = u.indexOf('api.github.com') > 0;
+        fetchWithTimeout(u, isApi ? { headers: { 'Accept': 'application/vnd.github+json' } } : null, 4000)
+          .then(function (res) { return isApi ? res.json() : res.text(); })
+          .then(function (data) {
+            var txt = isApi ? (data && data.content ? decodeBase64Utf8(data.content) : '') : data;
+            var base = parseConfigText(txt);
+            if (!base) throw new Error('no api base');
+            finish(base);
+          })
+          .catch(function () {
+            pending -= 1;
+            if (pending <= 0) finish('');
+          });
+      });
+    });
     remotePending = p;
     p.then(function () { if (remotePending === p) remotePending = null; });
     return p;
@@ -182,7 +192,7 @@
   function checkHealth() {
     function ping(base, stage) {
       var ctrl = window.AbortController ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6500);
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4500);
       return nativeFetch(base + '/health', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
         .then(function (res) {
           clearTimeout(timer);
