@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园智能安防 · 规则与报警管理</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:#f3f6fb;color:#1e293b;font-size:14px}
+  :root{--blue:#2563eb;--cyan:#0891b2;--amber:#d97706;--rose:#e11d48;--green:#059669;--purple:#7c3aed;--sub:#64748b;--line:#e2e8f0;--card:#fff}
+  /* ---------- 顶栏 ---------- */
+  .topbar{background:linear-gradient(110deg,#0b2a6b 0%,#1250b5 52%,#0e93c9 100%);color:#fff;padding:18px 30px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 4px 18px rgba(12,58,150,.25)}
+  .topbar .ttl{display:flex;align-items:center;gap:14px}
+  .topbar .mark{width:6px;height:44px;border-radius:3px;background:linear-gradient(#22d3ee,#a78bfa)}
+  .topbar h1{font-size:24px;letter-spacing:2px;font-weight:800}
+  .topbar .sub{font-size:12px;letter-spacing:1px;opacity:.78;margin-top:5px}
+  .topbar .right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .topbar .clock{font-size:12px;opacity:.85;margin-right:4px}
+  .navbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.10);color:#fff;text-decoration:none;font-size:13px;transition:.18s}
+  .navbtn:hover{background:rgba(255,255,255,.24)}
+  .navbtn.primary{background:#fff;color:#0b3a9e;font-weight:700;border-color:#fff}
+  /* ---------- 布局 ---------- */
+  .wrap{max-width:1560px;margin:0 auto;padding:20px 24px 48px}
+  .devices{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .dcard{background:#fff;border:1px solid #e5edf9;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px rgba(30,64,175,.05);position:relative;overflow:hidden}
+  .dcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#cbd5e1}
+  .dcard.fire::before{background:#f97316}.dcard.boundary::before{background:#e11d48}.dcard.water::before{background:#0891b2}.dcard.dorm::before{background:#7c3aed}
+  .dcard .ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;flex:none;background:#94a3b8}
+  .dcard.fire .ico{background:linear-gradient(135deg,#fb923c,#dc2626)}
+  .dcard.boundary .ico{background:linear-gradient(135deg,#fb7185,#be123c)}
+  .dcard.water .ico{background:linear-gradient(135deg,#38bdf8,#0369a1)}
+  .dcard.dorm .ico{background:linear-gradient(135deg,#a78bfa,#6d28d9)}
+  .dcard .info{flex:1;min-width:0}
+  .dcard .nm{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .dcard .sn{font-size:11px;color:#94a3b8;font-family:Consolas,monospace;margin-top:2px}
+  .dcard .val{font-size:13px;color:#334155;margin-top:3px;font-weight:600}
+  .dcard.bad{background:#fff5f6;border-color:#fecdd3}
+  .dcard.bad .val{color:#be123c}
+  .dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;display:inline-block}
+  .dot.on{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:20px}
+  .kpi{background:#fff;border:1px solid #e5edf9;border-radius:12px;padding:14px 18px;box-shadow:0 3px 12px rgba(30,64,175,.05);position:relative;overflow:hidden}
+  .kpi::after{content:'';position:absolute;right:-16px;top:-16px;width:64px;height:64px;border-radius:50%;background:currentColor;opacity:.08}
+  .kpi .lab{font-size:12px;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+  .kpi .lab i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+  .kpi .val{font-size:28px;font-weight:800;margin-top:6px;color:currentColor;font-family:Bahnschrift,Consolas,monospace;line-height:1.1}
+  .kpi .ft{font-size:11.5px;color:#94a3b8;margin-top:5px}
+  /* ---------- 面板 ---------- */
+  .panel{background:#fff;border:1px solid #e5edf9;border-radius:14px;padding:18px 20px 20px;box-shadow:0 4px 16px rgba(30,64,175,.06);margin-bottom:20px}
+  .panel h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px;color:#0f2a5c}
+  .panel h2::before{content:'';width:4px;height:17px;border-radius:2px;background:linear-gradient(#2563eb,#06b6d4)}
+  .panel h2 em{font-style:normal;font-weight:400;font-size:12px;color:#94a3b8;margin-left:auto;letter-spacing:.5px}
+  /* 规则卡片 */
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .rule{border:1px solid #e2e8f0;border-left:4px solid #94a3b8;border-radius:11px;padding:13px 15px 12px;background:#fbfdff;display:flex;flex-direction:column;gap:8px;transition:.18s;position:relative}
+  .rule:hover{box-shadow:0 6px 18px rgba(30,64,175,.10)}
+  .rule.lv3{border-left-color:#e11d48}.rule.lv2{border-left-color:#f59e0b}.rule.lv1{border-left-color:#3b82f6}
+  .rule.off{opacity:.62;background:#f8fafc}
+  .rule.active{background:#fff1f2;border-color:#fda4af;border-left-color:#e11d48;box-shadow:0 0 0 3px rgba(244,63,94,.09)}
+  .rule .rtop{display:flex;align-items:center;gap:8px}
+  .rule .rname{font-size:15px;font-weight:800;color:#0f172a}
+  .rule .type{font-size:11px;padding:2px 8px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-weight:600;white-space:nowrap}
+  .rule .rtop .sp{flex:1}
+  .rule .cond{font-size:12.5px;color:#334155;line-height:1.55;background:#fff;border:1px dashed #dbe5f3;border-radius:7px;padding:6px 9px}
+  .rule .cond b{color:#0f2a5c}
+  .rule .act{font-size:12px;color:#64748b}
+  .rule .dev{font-size:12px;color:#475569;display:flex;align-items:center;gap:6px}
+  .rule .dev span.sn{font-family:Consolas,monospace;color:#94a3b8;font-size:11px}
+  .rule .foot{display:flex;align-items:center;gap:8px;border-top:1px solid #eef2f8;padding-top:9px;margin-top:2px}
+  .rule .stat{margin-right:auto;font-size:12px;color:#64748b;line-height:1.45}
+  .rule .stat b{color:#0f2a5c;font-size:13px}
+  .rule .stat small{display:block;font-size:11px;color:#94a3b8}
+  /* badge */
+  .badge{display:inline-flex;align-items:center;padding:1px 8px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .b3{background:#ffe4e6;color:#be123c}.b2{background:#fef3c7;color:#b45309}.b1{background:#dbeafe;color:#1d4ed8}
+  .src{display:inline-flex;align-items:center;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap}
+  .src.device{background:#ecfdf5;color:#047857}.src.manual{background:#f3e8ff;color:#6d28d9}
+  .st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+  .st.open{background:#ffe4e6;color:#be123c;animation:pulse 1.2s infinite}
+  .st.rec{background:#dcfce7;color:#15803d}
+  @keyframes pulse{50%{opacity:.55}}
+  /* switch */
+  .switch{position:relative;display:inline-block;width:38px;height:21px;flex:none}
+  .switch input{display:none}
+  .switch i{position:absolute;inset:0;border-radius:21px;background:#cbd5e1;transition:.2s;cursor:pointer}
+  .switch i::after{content:'';position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;left:3px;top:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch input:checked + i{background:#2563eb}
+  .switch input:checked + i::after{transform:translateX(17px)}
+  /* 按钮 */
+  .btn{border:1px solid transparent;border-radius:8px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-family:inherit}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.pri{background:#2563eb;color:#fff}.btn.pri:hover:not(:disabled){background:#1d4ed8}
+  .btn.warn{background:#fff;color:#b45309;border-color:#fcd34d}.btn.warn:hover:not(:disabled){background:#fffbeb}
+  .btn.danger{background:#fff;color:#be123c;border-color:#fda4af}.btn.danger:hover:not(:disabled){background:#fff1f2}
+  .btn.ghost{background:#fff;color:#475569;border-color:#cbd5e1}.btn.ghost:hover:not(:disabled){background:#f8fafc}
+  .btn.sm{padding:4px 9px;font-size:12px;border-radius:6px}
+  .btn.solid-danger{background:#e11d48;color:#fff}.btn.solid-danger:hover:not(:disabled){background:#be123c}
+  /* 表格 */
+  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+  .toolbar select,.toolbar input{padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;background:#fff;color:#334155;outline:none;font-family:inherit}
+  .toolbar input{width:200px}
+  .toolbar select:focus,.toolbar input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .toolbar .sp{flex:1}
+  .tblwrap{overflow-x:auto;border:1px solid #e8eef8;border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:980px}
+  thead th{background:#f1f6fd;color:#3b5b8a;font-weight:700;text-align:left;padding:10px 11px;white-space:nowrap;border-bottom:1px solid #e2ebf7;font-size:12px;letter-spacing:.5px}
+  tbody td{padding:9px 11px;border-bottom:1px solid #eef2f8;vertical-align:middle;color:#334155}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#f8fbff}
+  tr.rowopen{background:#fff8f8}
+  td.mono{font-family:Consolas,monospace;font-size:12px;color:#64748b;white-space:nowrap}
+  td .rname{font-weight:700;color:#0f2a5c}
+  td .sub{font-size:11px;color:#94a3b8;display:block;margin-top:1px}
+  td.content{max-width:360px;line-height:1.5}
+  .empty{padding:34px 10px;text-align:center;color:#94a3b8;font-size:13px}
+  /* 日志 */
+  .logs{max-height:380px;overflow:auto;margin-top:12px}
+  .log{display:flex;align-items:flex-start;gap:10px;padding:8px 8px;border-bottom:1px dashed #eef2f8;font-size:12.5px;line-height:1.5}
+  .log:last-child{border-bottom:none}
+  .log .tm{font-family:Consolas,monospace;color:#94a3b8;font-size:11.5px;flex:none;width:140px;padding-top:2px}
+  .log .tag{flex:none;min-width:68px;text-align:center;padding:1px 7px;border-radius:5px;font-size:11.5px;font-weight:700}
+  .tag.trigger{background:#dcfce7;color:#15803d}.tag.recover{background:#e0f2fe;color:#0369a1}
+  .tag.manual_trigger{background:#f3e8ff;color:#6d28d9}.tag.manual_recover{background:#fef3c7;color:#b45309}
+  .tag.delete{background:#fee2e2;color:#b91c1c}.tag.clear{background:#f1f5f9;color:#475569}
+  .tag.settings{background:#ede9fe;color:#6d28d9}
+  .log .who{color:#475569;flex:none;min-width:150px}
+  .log .who small{display:block;font-family:Consolas,monospace;color:#94a3b8;font-size:11px}
+  .log .dt{color:#334155;flex:1}
+  /* 阈值配置条 */
+  .cfgbanner{background:#fff;border:1px solid #dbe7fb;border-radius:12px;padding:11px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(30,64,175,.05)}
+  .cfgbanner .lab{font-size:12.5px;font-weight:800;color:#0f2a5c;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .cfgbanner .lab i{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+  .cfgchips{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+  .chip{font-size:11.5px;padding:4px 10px;border-radius:20px;background:#f1f6fd;color:#24518f;border:1px solid #dbe7fb;white-space:nowrap}
+  .chip b{color:#0f2a5c}
+  .chip.warnc{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+  /* 弹出设置面板 */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(3px);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto}
+  .modal.show{display:flex}
+  .modal-box{width:min(1080px,96vw);background:#f5f8fd;border-radius:16px;box-shadow:0 24px 70px rgba(2,18,58,.45);overflow:hidden;animation:pop .2s}
+  @keyframes pop{from{transform:translateY(12px) scale(.985);opacity:0}}
+  .modal-head{background:linear-gradient(110deg,#0b2a6b,#1250b5 55%,#0e93c9);color:#fff;padding:16px 22px;display:flex;align-items:center;gap:12px}
+  .modal-head h3{font-size:18px;font-weight:800;letter-spacing:1px}
+  .modal-head p{font-size:12px;opacity:.82;margin-top:4px}
+  .modal-head .x{margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px}
+  .modal-head .x:hover{background:rgba(255,255,255,.28)}
+  .modal-body{padding:18px 20px 6px;max-height:calc(100vh - 150px);overflow:auto}
+  .cfg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .cfg-card{background:#fff;border:1px solid #e2ebf7;border-top:4px solid #94a3b8;border-radius:12px;padding:14px 16px;box-shadow:0 3px 12px rgba(30,64,175,.05)}
+  .cfg-card.fire{border-top-color:#f97316}.cfg-card.boundary{border-top-color:#e11d48}.cfg-card.water{border-top-color:#0891b2}.cfg-card.dorm{border-top-color:#7c3aed}.cfg-card.sound{border-top-color:#2563eb}
+  .cfg-card .ch{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+  .cfg-card .ci{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;background:#f1f6fd;flex:none}
+  .cfg-card .ch b{font-size:14px;color:#0f2a5c;display:block}
+  .cfg-card .ch small{font-size:11.5px;color:#94a3b8;display:block;margin-top:2px}
+  .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .frow label{font-size:12.5px;color:#334155}
+  .inp{display:flex;align-items:center;gap:6px}
+  .inp input[type=number],.inp input[type=time]{width:96px;padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:Consolas,monospace;color:#0f2a5c;outline:none;background:#fbfdff}
+  .inp input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .inp span{font-size:12px;color:#94a3b8;width:28px}
+  .togs{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;padding-top:10px;border-top:1px dashed #e5edf9}
+  .tg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#334155;cursor:pointer;user-select:none}
+  .tg input{display:none}
+  .tg .sw{width:36px;height:20px;border-radius:20px;background:#cbd5e1;position:relative;transition:.2s;flex:none}
+  .tg .sw::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .tg input:checked + .sw{background:#2563eb}
+  .tg input.tg-num{display:inline-block;width:68px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;font-family:Consolas,monospace;font-size:13px;color:#0f2a5c;outline:none;background:#fbfdff}
+  .tg input:checked + .sw::after{transform:translateX(16px)}
+  .hint{font-size:11.5px;color:#64748b;background:#f8fbff;border:1px dashed #dbe5f3;border-radius:7px;padding:6px 9px;margin-top:9px;line-height:1.55}
+  .mini-select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;color:#0f2a5c;background:#fbfdff;outline:none}
+  .modal-foot{display:flex;align-items:center;gap:10px;padding:13px 20px;background:#fff;border-top:1px solid #e5edf9}
+  .modal-foot .sp{flex:1}
+  .modal-foot .note{font-size:12px;color:#64748b}
+  /* toast */
+  #toasts{position:fixed;right:22px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:99}
+  .toast{background:#0f2a5c;color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;box-shadow:0 6px 20px rgba(15,42,92,.35);animation:tin .25s;max-width:420px}
+  .toast.err{background:#be123c}.toast.ok{background:#0f766e}
+  @keyframes tin{from{transform:translateY(8px);opacity:0}}
+  @media(max-width:1280px){.rules{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}.devices{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:900px){.cfg-grid{grid-template-columns:1fr}}
+  @media(max-width:820px){.rules{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.devices{grid-template-columns:1fr}}
+</style>
+<script src="../config.js"></script>
+<script src="../auth.js"></script>
+<script>SEC_AUTH.guard('admin');</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="ttl">
+    <div class="mark"></div>
+    <div>
+      <h1>校园智能安防 · 规则与报警管理</h1>
+      <div class="sub">RULE ENGINE &amp; ALARM MANAGEMENT　|　火情 · 边界入侵 · 水浸 · 宿舍晚归　|　数据源：FastBee 平台 + sec-agent</div>
+    </div>
+  </div>
+  <div class="right">
+    <span class="clock" id="clock">--</span>
+    <span class="navbtn" style="cursor:default" data-portal-user>管理员</span>
+    <button class="navbtn" data-open-cfg style="cursor:pointer;font-family:inherit">⚙ 阈值与联动设置</button>
+    <a class="navbtn primary" href="index.html">▶ 安防态势大屏</a>
+    <a class="navbtn" href="stats.html">统计报表</a>
+    <a class="navbtn" href="accounts.html">👤 账户管理</a>
+    <a class="navbtn" href="../choose.html">管理控制台</a>
+    <button class="navbtn" onclick="SEC_AUTH.logout()">退出</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 设备实时状态 -->
+  <section class="devices" id="devices"></section>
+
+  <!-- 当前阈值与联动配置 -->
+  <section class="cfgbanner">
+    <div class="lab"><i></i>当前阈值与联动</div>
+    <div class="cfgchips" id="cfgChips"></div>
+    <button class="btn pri" data-open-cfg>⚙ 调整阈值 / 联动</button>
+  </section>
+
+  <!-- KPI -->
+  <section class="kpis">
+    <div class="kpi" style="color:#2563eb"><div class="lab"><i></i>规则总数</div><div class="val" id="kRuleTotal">--</div><div class="ft" id="kRuleEnable">启用 -- 条 / 停用 -- 条</div></div>
+    <div class="kpi" style="color:#e11d48"><div class="lab"><i></i>进行中告警</div><div class="val" id="kOpen">--</div><div class="ft">需处置 / 手动或自动解除</div></div>
+    <div class="kpi" style="color:#d97706"><div class="lab"><i></i>今日告警总数</div><div class="val" id="kAlarmToday">--</div><div class="ft" id="kAlarmMix">火情 -- · 边界入侵 -- · 水浸 -- · 宿舍晚归 --</div></div>
+    <div class="kpi" style="color:#059669"><div class="lab"><i></i>今日已恢复</div><div class="val" id="kRec">--</div><div class="ft">规则自动闭环或手动解除</div></div>
+    <div class="kpi" style="color:#7c3aed"><div class="lab"><i></i>手动触发告警</div><div class="val" id="kManual">--</div><div class="ft">规则演练 / 手动触发来源统计</div></div>
+    <div class="kpi" style="color:#0891b2"><div class="lab"><i></i>规则累计触发</div><div class="val" id="kTrig">--</div><div class="ft">全部规则触发次数之和</div></div>
+  </section>
+
+  <!-- 规则列表 -->
+  <section class="panel">
+    <h2>规则配置与手动触发<em>点击「手动触发」可立即生成一条告警演练（不影响设备上报）</em></h2>
+    <div class="rules" id="rules"></div>
+  </section>
+
+  <!-- 报警记录 -->
+  <section class="panel">
+    <h2>报警记录管理<em id="alarmCountTip">共 -- 条</em></h2>
+    <div class="toolbar">
+      <select id="fStatus">
+        <option value="all">全部状态</option>
+        <option value="open">仅进行中</option>
+        <option value="rec">仅已恢复</option>
+      </select>
+      <select id="fSource">
+        <option value="all">全部来源</option>
+        <option value="device">设备触发</option>
+        <option value="manual">手动触发</option>
+      </select>
+      <select id="fType">
+        <option value="all">全部类型</option>
+        <option value="火情">火情</option>
+        <option value="边界入侵">边界入侵</option>
+        <option value="水浸">水浸</option>
+        <option value="宿舍晚归">宿舍晚归</option>
+        <option value="设备">设备</option>
+      </select>
+      <input id="fKw" placeholder="搜索设备 / 规则 / 内容关键字">
+      <span class="sp"></span>
+      <button class="btn warn" id="btnClearRec">清空已恢复</button>
+      <button class="btn danger" id="btnClearOpen">清空进行中</button>
+      <button class="btn solid-danger" id="btnClearAll">清空全部记录</button>
+    </div>
+    <div class="tblwrap">
+      <table>
+        <thead><tr>
+          <th style="width:52px">编号</th><th style="width:148px">触发时间</th><th style="width:62px">级别</th>
+          <th style="width:80px">类型</th><th style="width:150px">命中规则</th><th style="width:150px">触发设备</th>
+          <th style="width:82px">来源</th><th>告警内容</th><th style="width:76px">状态</th>
+          <th style="width:66px">持续</th><th style="width:138px">操作</th>
+        </tr></thead>
+        <tbody id="alarmBody"><tr><td colspan="11" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 规则执行日志 -->
+  <section class="panel">
+    <h2>规则执行日志<em>触发 / 恢复 / 手动操作 / 删除 全链路留痕</em></h2>
+    <div class="logs" id="logs"><div class="empty">暂无日志</div></div>
+  </section>
+</div>
+
+<div id="toasts"></div>
+
+<!-- 阈值与联动设置弹窗 -->
+<div class="modal" id="cfgModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>⚙ 阈值与联动设置</h3>
+        <p>手动设置四类场景的触发阈值、恢复条件与声光报警联动，保存后规则引擎立即生效并记录到日志</p>
+      </div>
+      <button class="x" id="cfgClose" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cfg-grid">
+        <!-- 火情 -->
+        <div class="cfg-card fire">
+          <div class="ch"><div class="ci">🔥</div><div><b>火情 · 烟雾分级阈值</b><small>实验室烟雾探测器 · WK-SMOKE-01</small></div></div>
+          <div class="frow"><label>2级 预警阈值（烟雾超标预警）</label><div class="inp"><input type="number" id="set_smoke_warn" min="1" max="999" step="10"><span>ppm</span></div></div>
+          <div class="frow"><label>3级 火警阈值（烟雾浓烈火警）</label><div class="inp"><input type="number" id="set_smoke_fire" min="2" max="1000" step="10"><span>ppm</span></div></div>
+          <div class="frow"><label>恢复阈值（低于此值才自动恢复）</label><div class="inp"><input type="number" id="set_smoke_recover" min="0" max="998" step="10"><span>ppm</span></div></div>
+          <div class="togs">
+            <label class="tg"><input type="checkbox" id="set_fire_sound"><i class="sw"></i><span>触发声光报警</span></label>
+            <label class="tg"><input type="checkbox" id="set_fire_auto"><i class="sw"></i><span>条件解除后自动恢复</span></label>
+          </div>
+          <div class="hint">须满足：恢复阈值 &lt; 预警阈值 &lt; 火警阈值。烟雾 ≥ 火警阈值触发 3 级；≥ 预警阈值触发 2 级；降到恢复阈值以下才解除；关闭「自动恢复」后需人工点「手动解除」。</div>
+        </div>
+        <!-- 边界 -->
+        <div class="cfg-card boundary">
+          <div class="ch"><div class="ci">🚧</div><div><b>边界入侵 · 触发与恢复</b><small>边界入侵探测器 · WK-INTRUDE-01</small></div></div>
+          <div class="togs" style="border-top:none;margin-top:4px;padding-top:0">
+            <label class="tg"><input type="checkbox" id="set_boundary_warn"><i class="sw"></i><span>启用 2级 翻越预警（红外/门磁单源）</span></label>
+            <label class="tg"><input type="checkbox" id="set_boundary_intr"><i class="sw"></i><span>启用 3级 闯入告警（门磁+红外双源确认）</span></label>
+            <label class="tg"><input type="checkbox" id="set_boundary_sound"><i class="sw"></i><span>触发声光报警</span></label>
+            <label class="tg"><input type="checkbox" id="set_boundary_auto"><i class="sw"></i><span>人员离开后自动恢复</span></label>
+          </div>
+          <div class="hint">仅红外有人或仅门磁打开 → 2级翻越预警；门磁打开且红外有人 → 3级闯入告警。关闭自动恢复后，即使人员离开也会保持告警直到人工解除。</div>
+        </div>
+        <!-- 水浸 -->
+        <div class="cfg-card water">
+          <div class="ch"><div class="ci">💧</div><div><b>水浸预警 · 触发与恢复</b><small>水浸传感器 · WK-WATER-01</small></div></div>
+          <div class="togs" style="border-top:none;margin-top:4px;padding-top:0">
+            <label class="tg"><input type="checkbox" id="set_water_enabled"><i class="sw"></i><span>启用水浸告警（检测到漏水触发 3级）</span></label>
+            <label class="tg"><input type="checkbox" id="set_water_sound"><i class="sw"></i><span>触发声光报警</span></label>
+            <label class="tg"><input type="checkbox" id="set_water_auto"><i class="sw"></i><span>漏水排除后自动恢复</span></label>
+          </div>
+          <div class="hint">水浸状态 = 漏水 → 3级水浸告警；漏水排除（正常）后按「自动恢复」开关决定自动解除或等待人工解除。</div>
+        </div>
+        <!-- 宿舍晚归 -->
+        <div class="cfg-card dorm">
+          <div class="ch"><div class="ci">🏠</div><div><b>宿舍晚归 · 时段设置</b><small>宿舍门磁探测器 · WK-DORM-01</small></div></div>
+          <div class="frow"><label>晚归开始时间</label><div class="inp"><input type="time" id="set_dorm_start"></div></div>
+          <div class="frow"><label>晚归结束时间（次日）</label><div class="inp"><input type="time" id="set_dorm_end"></div></div>
+          <div class="togs">
+            <label class="tg"><input type="checkbox" id="set_dorm_sound"><i class="sw"></i><span>触发声光提醒</span></label>
+            <label class="tg"><input type="checkbox" id="set_dorm_auto"><i class="sw"></i><span>门磁关闭后自动恢复</span></label>
+          </div>
+          <div class="hint">在「开始时间–结束时间」时段内门磁打开即登记为晚归（2级）；支持跨午夜，如 22:30–06:00；开始时间早于结束时间时按同日时段判断。</div>
+        </div>
+        <!-- 声光与低电量 -->
+        <div class="cfg-card sound" style="grid-column:1/-1">
+          <div class="ch"><div class="ci">🔊</div><div><b>声光报警联动 · 全局设置</b><small>控制所有设备影子中的「声光报警」何时自动开启与恢复关闭</small></div></div>
+          <div class="togs" style="border-top:none;margin-top:0;padding-top:0;align-items:center;gap:14px 28px">
+            <label class="tg"><input type="checkbox" id="set_sound_enabled"><i class="sw"></i><span>声光报警总开关</span></label>
+            <label class="tg" style="gap:7px">最低联动等级
+              <select class="mini-select" id="set_sound_min">
+                <option value="1">1级 提示及以上均联动</option>
+                <option value="2">2级 预警及以上联动（推荐）</option>
+                <option value="3">仅 3级 紧急告警联动</option>
+              </select>
+            </label>
+            <label class="tg" style="gap:7px">低电量提醒阈值 <input type="number" id="set_battery_threshold" class="tg-num" min="1" max="100"> %</label>
+          </div>
+          <div class="hint">某设备的活动中告警达到「最低联动等级」且该场景开启声光联动时，设备声光报警自动置为「开启」；所有告警解除或低于联动等级后自动恢复为「关闭」。</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="cfgReset">恢复默认阈值</button>
+      <span class="note" id="cfgFootNote">保存后立即生效，无需重启规则引擎</span>
+      <span class="sp"></span>
+      <button class="btn ghost" id="cfgClose2">取消</button>
+      <button class="btn pri" id="cfgSave">保存并立即生效</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const API = '/sec-api';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LV = {3:'紧急', 2:'预警', 1:'提示'};
+  let STATE = { summary:null, rules:[], alarms:[], logs:[], filter:{status:'all', source:'all', type:'all', kw:''} };
+
+  function toast(msg, type){
+    const d = document.createElement('div');
+    d.className = 'toast ' + (type || '');
+    d.textContent = msg;
+    $('toasts').appendChild(d);
+    setTimeout(() => d.remove(), 3200);
+  }
+  async function api(path, opt){
+    const r = await fetch(API + path, Object.assign({cache:'no-store'}, opt || {}));
+    let j = null; try { j = await r.json(); } catch(e) {}
+    if (!r.ok){ throw new Error((j && j.msg) || ('HTTP ' + r.status)); }
+    return j;
+  }
+  function post(path, body){
+    return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {})});
+  }
+
+  /* ---------- 时钟 ---------- */
+  function tick(){
+    const d = new Date(), p = n => String(n).padStart(2,'0');
+    $('clock').textContent = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+  tick(); setInterval(tick, 500);
+
+  /* ---------- 设备卡片 ---------- */
+  const ROLE_ICON = {fire:'烟', boundary:'界', water:'水', dorm:'舍', generic:'感'};
+  function deviceVal(d){
+    const v = d.values || {};
+    if (d.role === 'fire') return v.smoke == null ? '烟雾 -- ppm' : `烟雾 ${Math.round(v.smoke)} ppm`;
+    if (d.role === 'boundary') return `红外 ${v.presence ? '有人' : '无人'} · 门磁 ${v.door === 1 ? '打开' : '关闭'}`;
+    if (d.role === 'water') return v.water ? '检测到漏水' : '水浸正常';
+    if (d.role === 'dorm') return `门磁 ${v.door === 1 ? '打开（晚归/外出）' : '关闭'}`;
+    return '';
+  }
+  function isBad(d){
+    const v = d.values || {};
+    const s = STATE.settings || {};
+    const warn = s.smoke_warn || 500;
+    if (d.role === 'fire') return v.smoke >= warn;
+    if (d.role === 'boundary') return v.presence === true || v.door === 1;
+    if (d.role === 'water') return v.water === true;
+    if (d.role === 'dorm') return v.door === 1;
+    return false;
+  }
+
+  /* ---------- 当前阈值条 ---------- */
+  function yn(b){ return b ? '开' : '关'; }
+  function renderCfgChips(s){
+    const c = s || {};
+    const chips = [
+      `<span class="chip"><b>🔥 火情</b> 预警≥${c.smoke_warn}ppm · 火警≥${c.smoke_fire}ppm · 恢复&lt;${c.smoke_recover}ppm · 声光${yn(c.fire_sound)}</span>`,
+      `<span class="chip"><b>🚧 边界</b> 翻越预警${yn(c.boundary_warning_enabled)} · 闯入${yn(c.boundary_intrusion_enabled)} · 声光${yn(c.boundary_sound)} · 自动恢复${yn(c.boundary_auto_recover)}</span>`,
+      `<span class="chip"><b>💧 水浸</b> 启用${yn(c.water_enabled)} · 声光${yn(c.water_sound)} · 自动恢复${yn(c.water_auto_recover)}</span>`,
+      `<span class="chip"><b>🏠 晚归</b> 时段 ${esc(c.dorm_start)}–${esc(c.dorm_end)} · 自动恢复${yn(c.dorm_auto_recover)}</span>`,
+      `<span class="chip warnc"><b>🔊 声光</b> 总开关${yn(c.sound_enabled)} · 联动≥${c.sound_min_level}级 · 低电量&lt;${c.battery_threshold}%</span>`
+    ];
+    $('cfgChips').innerHTML = chips.join('');
+  }
+  function fillCfgForm(s){
+    s = s || {};
+    $('set_smoke_warn').value = s.smoke_warn;
+    $('set_smoke_fire').value = s.smoke_fire;
+    $('set_smoke_recover').value = s.smoke_recover;
+    $('set_fire_sound').checked = !!s.fire_sound;
+    $('set_fire_auto').checked = !!s.fire_auto_recover;
+    $('set_boundary_warn').checked = !!s.boundary_warning_enabled;
+    $('set_boundary_intr').checked = !!s.boundary_intrusion_enabled;
+    $('set_boundary_sound').checked = !!s.boundary_sound;
+    $('set_boundary_auto').checked = !!s.boundary_auto_recover;
+    $('set_water_enabled').checked = !!s.water_enabled;
+    $('set_water_sound').checked = !!s.water_sound;
+    $('set_water_auto').checked = !!s.water_auto_recover;
+    $('set_dorm_start').value = s.dorm_start || '22:30';
+    $('set_dorm_end').value = s.dorm_end || '06:00';
+    $('set_dorm_sound').checked = !!s.dorm_sound;
+    $('set_dorm_auto').checked = !!s.dorm_auto_recover;
+    $('set_sound_enabled').checked = !!s.sound_enabled;
+    $('set_sound_min').value = String(s.sound_min_level || 2);
+    $('set_battery_threshold').value = s.battery_threshold;
+  }
+  function collectCfgForm(){
+    return {
+      smoke_warn: Number($('set_smoke_warn').value),
+      smoke_fire: Number($('set_smoke_fire').value),
+      smoke_recover: Number($('set_smoke_recover').value),
+      fire_sound: $('set_fire_sound').checked,
+      fire_auto_recover: $('set_fire_auto').checked,
+      boundary_warning_enabled: $('set_boundary_warn').checked,
+      boundary_intrusion_enabled: $('set_boundary_intr').checked,
+      boundary_sound: $('set_boundary_sound').checked,
+      boundary_auto_recover: $('set_boundary_auto').checked,
+      water_enabled: $('set_water_enabled').checked,
+      water_sound: $('set_water_sound').checked,
+      water_auto_recover: $('set_water_auto').checked,
+      dorm_start: $('set_dorm_start').value,
+      dorm_end: $('set_dorm_end').value,
+      dorm_sound: $('set_dorm_sound').checked,
+      dorm_auto_recover: $('set_dorm_auto').checked,
+      sound_enabled: $('set_sound_enabled').checked,
+      sound_min_level: Number($('set_sound_min').value),
+      battery_threshold: Number($('set_battery_threshold').value)
+    };
+  }
+  async function openCfg(){
+    let s = STATE.settings;
+    try{
+      const r = await api('/settings');
+      s = r.settings || s; STATE.settings = s;
+    }catch(e){}
+    fillCfgForm(s);
+    $('cfgModal').classList.add('show');
+  }
+  function closeCfg(){ $('cfgModal').classList.remove('show'); }
+  function renderDevices(s){
+    $('devices').innerHTML = (s.devices || []).map(d => `
+      <div class="dcard ${esc(d.role)} ${isBad(d) ? 'bad' : ''}">
+        <div class="ico">${ROLE_ICON[d.role] || '感'}</div>
+        <div class="info">
+          <div class="nm">${esc(d.name)} <span class="dot ${d.online ? 'on' : ''}" title="${d.online ? '在线' : '离线'}"></span></div>
+          <div class="sn">${esc(d.serial)} · ${esc(d.location || '')}</div>
+          <div class="val">${esc(deviceVal(d))}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  /* ---------- 规则卡片 ---------- */
+  function renderRules(rules){
+    $('rules').innerHTML = rules.map(r => {
+      const active = r.active;
+      const cls = `rule lv${r.level} ${r.enabled ? '' : 'off'} ${active ? 'active' : ''}`;
+      const aid = active && r.activeIds && r.activeIds.length ? r.activeIds[0] : null;
+      const manual = active && (r.activeSources || []).includes('manual');
+      return `<div class="${cls}">
+        <div class="rtop">
+          <span class="rname">${esc(r.ruleName)}</span>
+          <span class="badge b${r.level}">${LV[r.level] || ''} · ${r.level}级</span>
+          <span class="type">${esc(r.alarmType)}</span>
+          <span class="sp"></span>
+          ${active ? `<span class="st open">● 进行中${manual ? '·手动' : ''}</span>` : ''}
+          <label class="switch" title="${r.enabled ? '点击停用' : '点击启用'}"><input type="checkbox" ${r.enabled ? 'checked' : ''} data-toggle="${r.id}" data-on="${r.enabled}"><i></i></label>
+        </div>
+        <div class="cond"><b>判定条件：</b>${esc(r.condition)}</div>
+        <div class="act">联动动作：${esc(r.action)}</div>
+        <div class="dev">绑定设备：${esc(r.deviceName || '-')} <span class="sn">${esc(r.serial || '')}</span> · ${esc(r.scopeText || '')}</div>
+        <div class="foot">
+          <div class="stat"><b>${r.triggerCount}</b> 次触发<small>最近：${esc(r.lastTrigger || '暂无触发')}</small></div>
+          ${active && aid ? `<button class="btn warn sm" data-recover="${aid}">手动解除</button>` : ''}
+          <button class="btn pri sm" data-trigger="${esc(r.ruleKey)}" ${(!r.enabled || active) ? 'disabled' : ''}>${active ? '进行中' : '⚡ 手动触发'}</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------- 报警记录 ---------- */
+  function filteredAlarms(){
+    const f = STATE.filter, kw = (f.kw || '').trim().toLowerCase();
+    return STATE.alarms.filter(a => {
+      if (f.status === 'open' && a.status !== 0) return false;
+      if (f.status === 'rec' && a.status !== 1) return false;
+      if (f.source !== 'all' && a.source !== f.source) return false;
+      if (f.type !== 'all' && a.alarmType !== f.type) return false;
+      if (kw){
+        const s = [a.ruleName, a.ruleKey, a.deviceName, a.serialNumber, a.content, a.alarmType].join(' ').toLowerCase();
+        if (s.indexOf(kw) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function renderAlarms(){
+    const rows = filteredAlarms();
+    $('alarmCountTip').textContent = `共 ${STATE.alarms.length} 条 · 当前筛选显示 ${rows.length} 条`;
+    if (!rows.length){
+      $('alarmBody').innerHTML = '<tr><td colspan="11" class="empty">暂无符合条件的报警记录，点击上方「⚡ 手动触发」或运行模拟演练脚本即可生成</td></tr>';
+      return;
+    }
+    $('alarmBody').innerHTML = rows.map(a => {
+      const open = a.status === 0;
+      const dur = a.duration == null ? (open ? '—' : '—') : a.duration + ' 秒';
+      return `<tr class="${open ? 'rowopen' : ''}">
+        <td class="mono">#${a.id}</td>
+        <td class="mono">${esc(a.createTime)}</td>
+        <td><span class="badge b${a.level}">${LV[a.level] || ''} ${a.level}级</span></td>
+        <td>${esc(a.alarmType)}</td>
+        <td><span class="rname">${esc(a.ruleName)}</span><span class="sub">${esc(a.ruleKey)}</span></td>
+        <td>${esc(a.deviceName || '-')}<span class="sub">${esc(a.serialNumber || '')}</span></td>
+        <td><span class="src ${a.source === 'manual' ? 'manual' : 'device'}">${a.source === 'manual' ? '手动触发' : '设备触发'}</span></td>
+        <td class="content">${esc(a.content)}</td>
+        <td><span class="st ${open ? 'open' : 'rec'}">${open ? '● 进行中' : '已恢复'}</span></td>
+        <td class="mono">${dur}</td>
+        <td>
+          ${open ? `<button class="btn warn sm" data-recover="${a.id}">解除</button>` : ''}
+          <button class="btn danger sm" data-del="${a.id}">删除</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  /* ---------- 规则执行日志 ---------- */
+  function renderLogs(){
+    const rows = STATE.logs || [];
+    if (!rows.length){ $('logs').innerHTML = '<div class="empty">暂无规则执行日志</div>'; return; }
+    $('logs').innerHTML = rows.map(l => `<div class="log">
+      <span class="tm">${esc(l.createTime)}</span>
+      <span class="tag ${esc(l.action)}">${esc(l.actionText)}</span>
+      <span class="who">${esc(l.ruleName || '-')}<small>${esc(l.deviceName || '-')} ${l.serialNumber && l.serialNumber !== '-' ? '· ' + esc(l.serialNumber) : ''}</small></span>
+      <span class="dt">${esc(l.detail || '')}${l.alarmId ? ` <span style="color:#94a3b8">（记录 #${l.alarmId}）</span>` : ''}</span>
+    </div>`).join('');
+  }
+
+  /* ---------- KPI ---------- */
+  function renderKpis(s){
+    const rules = s.rules || [];
+    const en = rules.filter(r => r.enabled).length;
+    $('kRuleTotal').textContent = rules.length;
+    $('kRuleEnable').textContent = `启用 ${en} 条 / 停用 ${rules.length - en} 条`;
+    $('kOpen').textContent = (s.activeAlarms || []).length;
+    $('kAlarmToday').textContent = s.today.alarmCount;
+    $('kAlarmMix').textContent = `火情 ${s.today.fire} · 边界入侵 ${s.today.boundary} · 水浸 ${s.today.waterAlarm} · 宿舍晚归 ${s.today.dorm}`;
+    $('kRec').textContent = s.today.recovered;
+    const manual = (STATE.alarms || []).filter(a => a.source === 'manual').length;
+    $('kManual').textContent = manual;
+    $('kTrig').textContent = rules.reduce((x, r) => x + (r.triggerCount || 0), 0);
+  }
+
+  let loading = false;
+  async function refresh(){
+    if (loading) return; loading = true;
+    try{
+      const [s, al, lg] = await Promise.all([
+        api('/summary'), api('/alarms?limit=300'), api('/rule_logs?limit=120')
+      ]);
+      STATE.summary = s;
+      STATE.rules = s.rules || [];
+      STATE.alarms = al.rows || [];
+      STATE.logs = lg.rows || [];
+      if (s.settings) STATE.settings = s.settings;
+      renderDevices(s);
+      renderCfgChips(STATE.settings);
+      renderKpis(s);
+      renderRules(STATE.rules);
+      renderAlarms();
+      renderLogs();
+    }catch(e){
+      // 静默，保持上一次界面
+    }finally{ loading = false; }
+  }
+
+  /* ---------- 交互事件（事件委托） ---------- */
+  document.addEventListener('click', async (ev) => {
+    const t = ev.target.closest('[data-trigger],[data-recover],[data-del],#btnClearRec,#btnClearOpen,#btnClearAll,[data-open-cfg],#cfgClose,#cfgClose2,#cfgSave,#cfgReset');
+    if (ev.target.id === 'cfgModal'){ closeCfg(); return; }
+    if (!t) return;
+    if (t.dataset && t.dataset.openCfg !== undefined){ openCfg(); return; }
+    if (t.id === 'cfgClose' || t.id === 'cfgClose2'){ closeCfg(); return; }
+    if (t.id === 'cfgSave' || t.id === 'cfgReset'){
+      try{
+        t.disabled = true;
+        const body = t.id === 'cfgReset' ? {reset:true} : collectCfgForm();
+        const r = await post('/settings', body);
+        if (r.settings){ STATE.settings = r.settings; fillCfgForm(r.settings); }
+        toast(r.msg || '设置已保存', 'ok');
+        closeCfg();
+        await refresh();
+      }catch(e){ toast(e.message || String(e), 'err'); }
+      finally{ t.disabled = false; }
+      return;
+    }
+    try{
+      if (t.dataset.trigger){
+        t.disabled = true;
+        const r = await post('/rules/trigger', {ruleKey: t.dataset.trigger});
+        toast(r.msg || '已手动触发', 'ok');
+      } else if (t.dataset.recover){
+        const r = await post('/alarms/recover', {id: Number(t.dataset.recover)});
+        toast(r.msg || '已解除', 'ok');
+      } else if (t.dataset.del){
+        if (!confirm('确定删除这条报警记录吗？删除后不可恢复。')) return;
+        const r = await api('/alarms/' + t.dataset.del, {method:'DELETE'});
+        toast(r.msg || '已删除', 'ok');
+      } else if (t.id === 'btnClearRec'){
+        if (!confirm('确定清空全部「已恢复」的报警记录吗？')) return;
+        const r = await post('/alarms/clear', {scope:'recovered'});
+        toast(r.msg || '已清空', 'ok');
+      } else if (t.id === 'btnClearOpen'){
+        if (!confirm('确定清空全部「进行中」的报警记录吗？进行中的声光报警也会被复位。')) return;
+        const r = await post('/alarms/clear', {scope:'open'});
+        toast(r.msg || '已清空', 'ok');
+      } else if (t.id === 'btnClearAll'){
+        if (!confirm('确定清空「全部」报警记录吗？此操作不可恢复！')) return;
+        const r = await post('/alarms/clear', {scope:'all'});
+        toast(r.msg || '已清空', 'ok');
+      }
+      await refresh();
+    }catch(e){
+      toast(e.message || String(e), 'err');
+      await refresh();
+    }
+  });
+  document.addEventListener('change', async (ev) => {
+    const el = ev.target;
+    if (el.dataset && el.dataset.toggle){
+      const on = el.dataset.on === '1' ? 0 : 1;
+      try{
+        const r = await post('/rules/toggle', {id: Number(el.dataset.toggle), enabled: on});
+        toast(r.msg || '已更新', 'ok');
+      }catch(e){ toast(e.message, 'err'); }
+      await refresh();
+    }
+    if (el.id === 'fStatus'){ STATE.filter.status = el.value; renderAlarms(); }
+    if (el.id === 'fSource'){ STATE.filter.source = el.value; renderAlarms(); }
+    if (el.id === 'fType'){ STATE.filter.type = el.value; renderAlarms(); }
+  });
+  document.addEventListener('input', (ev) => {
+    if (ev.target.id === 'fKw'){ STATE.filter.kw = ev.target.value; renderAlarms(); }
+  });
+
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 3000);
+})();
+</script>
+</body>
+</html>
