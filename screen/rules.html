@@ -180,8 +180,13 @@
   @media(max-width:1280px){.rules{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}.devices{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:900px){.cfg-grid{grid-template-columns:1fr}}
   @media(max-width:820px){.rules{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.devices{grid-template-columns:1fr}}
+
+.dcard.water_quality::before{background:#0d9488}.dcard.meter::before{background:#eab308}.dcard.air::before{background:#22c55e}.dcard.camera::before{background:#e11d48}
+.dcard.water_quality .ico{background:linear-gradient(135deg,#2dd4bf,#0f766e)}.dcard.meter .ico{background:linear-gradient(135deg,#facc15,#b45309)}.dcard.air .ico{background:linear-gradient(135deg,#4ade80,#15803d)}.dcard.camera .ico{background:linear-gradient(135deg,#fb7185,#9f1239)}
+.cfg-card.wq{border-top-color:#0d9488}.cfg-card.meter{border-top-color:#eab308}.cfg-card.air{border-top-color:#22c55e}.cfg-card.camera{border-top-color:#e11d48}
+.cfg-card .frow .inp input{min-width:0}
 </style>
-<script src="../config.js?v=5"></script>
+<script src="../config.js?v=6"></script>
 <script src="../auth.v9.js?v=1"></script>
 <script>SEC_AUTH.guard('admin');</script>
 </head>
@@ -191,7 +196,7 @@
     <div class="mark"></div>
     <div>
       <h1>校园智能安防 · 规则与报警管理</h1>
-      <div class="sub">RULE ENGINE &amp; ALARM MANAGEMENT　|　火情 · 边界入侵 · 水浸 · 宿舍晚归　|　数据源：FastBee 平台 + sec-agent</div>
+      <div class="sub">RULE ENGINE &amp; ALARM MANAGEMENT　|　火情 · 边界入侵 · 水浸 · 晚归 · 水质 · 电表 · 百叶箱 · AI视觉　|　数据源：FastBee 平台 + sec-agent</div>
     </div>
   </div>
   <div class="right">
@@ -255,6 +260,9 @@
         <option value="水浸">水浸</option>
         <option value="宿舍晚归">宿舍晚归</option>
         <option value="设备">设备</option>
+        <option value="水质检测">水质检测</option>
+        <option value="智能电表">智能电表</option>
+        <option value="空气质量">空气质量</option>
       </select>
       <input id="fKw" placeholder="搜索设备 / 规则 / 内容关键字">
       <span class="sp"></span>
@@ -290,7 +298,7 @@
     <div class="modal-head">
       <div>
         <h3>⚙ 阈值与联动设置</h3>
-        <p>手动设置四类场景的触发阈值、恢复条件与声光报警联动，保存后规则引擎立即生效并记录到日志</p>
+        <p>手动设置八类场景的触发阈值、恢复条件与声光报警联动，保存后规则引擎立即生效并记录到日志</p>
       </div>
       <button class="x" id="cfgClose" title="关闭">✕</button>
     </div>
@@ -339,6 +347,41 @@
             <label class="tg"><input type="checkbox" id="set_dorm_auto"><i class="sw"></i><span>门磁关闭后自动恢复</span></label>
           </div>
           <div class="hint">在「开始时间–结束时间」时段内门磁打开即登记为晚归（2级）；支持跨午夜，如 22:30–06:00；开始时间早于结束时间时按同日时段判断。</div>
+        </div>
+        <!-- 宿舍水质 -->
+        <div class="cfg-card wq">
+          <div class="ch"><div class="ci">🚿</div><div><b>宿舍水质 · 分级阈值</b><small>宿舍水质检测器 · WK-WQUAL-01</small></div></div>
+          <div class="frow"><label>浊度 2级预警 / 3级告警</label><div class="inp"><input type="number" id="set_wq_turb_warn" min="0" max="49" step="1"><span>NTU</span></div><div class="inp"><input type="number" id="set_wq_turb_alarm" min="1" max="50" step="1"><span>NTU</span></div></div>
+          <div class="frow"><label>TDS 2级预警 / 3级告警</label><div class="inp"><input type="number" id="set_wq_tds_warn" min="0" max="1999" step="50"><span>mg/L</span></div><div class="inp"><input type="number" id="set_wq_tds_alarm" min="1" max="2000" step="50"><span>mg/L</span></div></div>
+          <div class="frow"><label>pH 2级预警范围</label><div class="inp"><input type="number" id="set_wq_ph_low" min="0" max="14" step="0.1"><span>下限</span></div><div class="inp"><input type="number" id="set_wq_ph_high" min="0" max="14" step="0.1"><span>上限</span></div></div>
+          <div class="frow"><label>pH 3级告警范围</label><div class="inp"><input type="number" id="set_wq_ph_alarm_low" min="0" max="14" step="0.1"><span>下限</span></div><div class="inp"><input type="number" id="set_wq_ph_alarm_high" min="0" max="14" step="0.1"><span>上限</span></div></div>
+          <div class="togs"><label class="tg"><input type="checkbox" id="set_wq_sound"><i class="sw"></i><span>触发声光报警</span></label><label class="tg"><input type="checkbox" id="set_wq_auto"><i class="sw"></i><span>水质恢复后自动恢复</span></label></div>
+          <div class="hint">浊度、TDS、pH 任一项达到预警阈值 → 2级；达到告警阈值 → 3级；低于恢复条件后自动闭环。</div>
+        </div>
+        <!-- 智能电表 -->
+        <div class="cfg-card meter">
+          <div class="ch"><div class="ci">⚡</div><div><b>智能电表 · 用电异常阈值</b><small>宿舍智能电表 · WK-METER-01</small></div></div>
+          <div class="frow"><label>大功率电器 功率告警</label><div class="inp"><input type="number" id="set_meter_power_alarm" min="1" max="5000" step="50"><span>W</span></div></div>
+          <div class="frow"><label>大功率电器 电流告警</label><div class="inp"><input type="number" id="set_meter_current_alarm" min="1" max="60" step="1"><span>A</span></div></div>
+          <div class="frow"><label>正常电压范围 下限 / 上限</label><div class="inp"><input type="number" id="set_meter_voltage_low" min="100" max="299" step="1"><span>V</span></div><div class="inp"><input type="number" id="set_meter_voltage_high" min="101" max="300" step="1"><span>V</span></div></div>
+          <div class="togs"><label class="tg"><input type="checkbox" id="set_meter_sound"><i class="sw"></i><span>触发声光报警</span></label><label class="tg"><input type="checkbox" id="set_meter_auto"><i class="sw"></i><span>用电恢复后自动恢复</span></label></div>
+          <div class="hint">功率 ≥ 阈值 或 电流 ≥ 阈值 → 3级「大功率电器告警」；电压超出正常范围 → 2级「电压异常预警」。</div>
+        </div>
+        <!-- 百叶箱 -->
+        <div class="cfg-card air">
+          <div class="ch"><div class="ci">🌤</div><div><b>百叶箱空气 · 污染物阈值</b><small>百叶箱空气监测站 · WK-AIR-01</small></div></div>
+          <div class="frow"><label>PM2.5 恢复 / 预警 / 告警</label><div class="inp"><input type="number" id="set_air_pm25_recover" min="0" max="499" step="5"><span>μg/m³</span></div><div class="inp"><input type="number" id="set_air_pm25_warn" min="1" max="499" step="5"><span>μg/m³</span></div><div class="inp"><input type="number" id="set_air_pm25_alarm" min="2" max="500" step="5"><span>μg/m³</span></div></div>
+          <div class="frow"><label>PM10 恢复 / 预警 / 告警</label><div class="inp"><input type="number" id="set_air_pm10_recover" min="0" max="599" step="5"><span>μg/m³</span></div><div class="inp"><input type="number" id="set_air_pm10_warn" min="1" max="599" step="5"><span>μg/m³</span></div><div class="inp"><input type="number" id="set_air_pm10_alarm" min="2" max="600" step="5"><span>μg/m³</span></div></div>
+          <div class="frow"><label>CO2 恢复 / 预警 / 告警</label><div class="inp"><input type="number" id="set_air_co2_recover" min="0" max="4999" step="50"><span>ppm</span></div><div class="inp"><input type="number" id="set_air_co2_warn" min="1" max="4999" step="50"><span>ppm</span></div><div class="inp"><input type="number" id="set_air_co2_alarm" min="2" max="5000" step="50"><span>ppm</span></div></div>
+          <div class="togs"><label class="tg"><input type="checkbox" id="set_air_sound"><i class="sw"></i><span>触发声光报警</span></label><label class="tg"><input type="checkbox" id="set_air_auto"><i class="sw"></i><span>污染物下降后自动恢复</span></label></div>
+          <div class="hint">任一项 ≥ 预警阈值 → 2级；≥ 告警阈值 → 3级；需全部降到恢复阈值以下才自动解除。</div>
+        </div>
+        <!-- AI 视觉 -->
+        <div class="cfg-card camera">
+          <div class="ch"><div class="ci">🎥</div><div><b>AI 视觉周界 · 闯入检测</b><small>USB 摄像头 + YOLO · WK-CAM-01</small></div></div>
+          <div class="frow"><label>YOLO 置信度阈值</label><div class="inp"><input type="number" id="set_camera_conf" min="0.05" max="0.95" step="0.05"><span>0–1</span></div></div>
+          <div class="togs"><label class="tg"><input type="checkbox" id="set_camera_sound"><i class="sw"></i><span>触发声光报警</span></label><label class="tg"><input type="checkbox" id="set_camera_auto"><i class="sw"></i><span>人员离开后自动恢复</span></label></div>
+          <div class="hint">YOLO 检测到 person 框/脚点进入危险边界并达到置信度 → 3级「AI视觉边界闯入」并自动抓拍保存到本地。</div>
         </div>
         <!-- 声光与低电量 -->
         <div class="cfg-card sound" style="grid-column:1/-1">
@@ -401,13 +444,17 @@
   tick(); setInterval(tick, 500);
 
   /* ---------- 设备卡片 ---------- */
-  const ROLE_ICON = {fire:'烟', boundary:'界', water:'水', dorm:'舍', generic:'感'};
+  const ROLE_ICON = {fire:'烟', boundary:'界', water:'水', dorm:'舍', water_quality:'质', meter:'电', air:'气', camera:'AI', generic:'感'};
   function deviceVal(d){
     const v = d.values || {};
     if (d.role === 'fire') return v.smoke == null ? '烟雾 -- ppm' : `烟雾 ${Math.round(v.smoke)} ppm`;
     if (d.role === 'boundary') return `红外 ${v.presence ? '有人' : '无人'} · 门磁 ${v.door === 1 ? '打开' : '关闭'}`;
     if (d.role === 'water') return v.water ? '检测到漏水' : '水浸正常';
     if (d.role === 'dorm') return `门磁 ${v.door === 1 ? '打开（晚归/外出）' : '关闭'}`;
+    if (d.role === 'water_quality') return `pH ${v.ph == null ? '--' : Number(v.ph).toFixed(1)} · 浊度 ${v.turbidity == null ? '--' : Number(v.turbidity).toFixed(1)} NTU · TDS ${v.tds == null ? '--' : Math.round(v.tds)} mg/L`;
+    if (d.role === 'meter') return `电压 ${v.voltage == null ? '--' : Number(v.voltage).toFixed(1)} V · 电流 ${v.current == null ? '--' : Number(v.current).toFixed(1)} A · 功率 ${v.power == null ? '--' : Math.round(v.power)} W`;
+    if (d.role === 'air') return `PM2.5 ${v.pm25 == null ? '--' : Math.round(v.pm25)} · PM10 ${v.pm10 == null ? '--' : Math.round(v.pm10)} · CO2 ${v.co2 == null ? '--' : Math.round(v.co2)} ppm · ${v.temp == null ? '--' : Number(v.temp).toFixed(1)}°C`;
+    if (d.role === 'camera') return `AI 视觉${d.online ? '在线' : '离线'} · 危险区${v.intrusion ? '检测到闯入' : '正常'}`;
     return '';
   }
   function isBad(d){
@@ -418,6 +465,10 @@
     if (d.role === 'boundary') return v.presence === true || v.door === 1;
     if (d.role === 'water') return v.water === true;
     if (d.role === 'dorm') return v.door === 1;
+    if (d.role === 'water_quality') return (v.turbidity != null && v.turbidity >= (s.wq_turb_warn || 5)) || (v.tds != null && v.tds >= (s.wq_tds_warn || 1000)) || (v.ph != null && (v.ph < (s.wq_ph_low || 6.5) || v.ph > (s.wq_ph_high || 8.5)));
+    if (d.role === 'meter') return (v.power != null && v.power >= (s.meter_power_alarm || 2200)) || (v.current != null && v.current >= (s.meter_current_alarm || 10)) || (v.voltage != null && (v.voltage < (s.meter_voltage_low || 198) || v.voltage > (s.meter_voltage_high || 253)));
+    if (d.role === 'air') return (v.pm25 != null && v.pm25 >= (s.air_pm25_warn || 100)) || (v.pm10 != null && v.pm10 >= (s.air_pm10_warn || 150)) || (v.co2 != null && v.co2 >= (s.air_co2_warn || 1500));
+    if (d.role === 'camera') return v.intrusion === true;
     return false;
   }
 
@@ -430,6 +481,10 @@
       `<span class="chip"><b>🚧 边界</b> 翻越预警${yn(c.boundary_warning_enabled)} · 闯入${yn(c.boundary_intrusion_enabled)} · 声光${yn(c.boundary_sound)} · 自动恢复${yn(c.boundary_auto_recover)}</span>`,
       `<span class="chip"><b>💧 水浸</b> 启用${yn(c.water_enabled)} · 声光${yn(c.water_sound)} · 自动恢复${yn(c.water_auto_recover)}</span>`,
       `<span class="chip"><b>🏠 晚归</b> 时段 ${esc(c.dorm_start)}–${esc(c.dorm_end)} · 自动恢复${yn(c.dorm_auto_recover)}</span>`,
+      `<span class="chip"><b>🚿 水质</b> 浊度≥${c.wq_turb_warn}/${c.wq_turb_alarm} NTU · TDS≥${c.wq_tds_warn}/${c.wq_tds_alarm} mg/L · pH ${c.wq_ph_low}–${c.wq_ph_high}</span>`,
+      `<span class="chip"><b>⚡ 电表</b> 功率≥${c.meter_power_alarm}W · 电流≥${c.meter_current_alarm}A · 电压 ${c.meter_voltage_low}–${c.meter_voltage_high}V</span>`,
+      `<span class="chip"><b>🌤 百叶箱</b> PM2.5≥${c.air_pm25_warn}/${c.air_pm25_alarm} · PM10≥${c.air_pm10_warn}/${c.air_pm10_alarm} · CO2≥${c.air_co2_warn}/${c.air_co2_alarm}</span>`,
+      `<span class="chip"><b>🎥 AI视觉</b> 置信度≥${c.camera_conf} · 自动恢复${yn(c.camera_auto_recover)}</span>`,
       `<span class="chip warnc"><b>🔊 声光</b> 总开关${yn(c.sound_enabled)} · 联动≥${c.sound_min_level}级 · 低电量&lt;${c.battery_threshold}%</span>`
     ];
     $('cfgChips').innerHTML = chips.join('');
@@ -455,6 +510,21 @@
     $('set_sound_enabled').checked = !!s.sound_enabled;
     $('set_sound_min').value = String(s.sound_min_level || 2);
     $('set_battery_threshold').value = s.battery_threshold;
+    const f = (id, v) => { const el = $(id); if (el) el.value = v == null ? '' : v; };
+    f('set_wq_turb_warn', s.wq_turb_warn); f('set_wq_turb_alarm', s.wq_turb_alarm);
+    f('set_wq_tds_warn', s.wq_tds_warn); f('set_wq_tds_alarm', s.wq_tds_alarm);
+    f('set_wq_ph_low', s.wq_ph_low); f('set_wq_ph_high', s.wq_ph_high);
+    f('set_wq_ph_alarm_low', s.wq_ph_alarm_low); f('set_wq_ph_alarm_high', s.wq_ph_alarm_high);
+    $('set_wq_sound').checked = s.wq_sound !== false; $('set_wq_auto').checked = s.wq_auto_recover !== false;
+    f('set_meter_power_alarm', s.meter_power_alarm); f('set_meter_current_alarm', s.meter_current_alarm);
+    f('set_meter_voltage_low', s.meter_voltage_low); f('set_meter_voltage_high', s.meter_voltage_high);
+    $('set_meter_sound').checked = s.meter_sound !== false; $('set_meter_auto').checked = s.meter_auto_recover !== false;
+    f('set_air_pm25_recover', s.air_pm25_recover); f('set_air_pm25_warn', s.air_pm25_warn); f('set_air_pm25_alarm', s.air_pm25_alarm);
+    f('set_air_pm10_recover', s.air_pm10_recover); f('set_air_pm10_warn', s.air_pm10_warn); f('set_air_pm10_alarm', s.air_pm10_alarm);
+    f('set_air_co2_recover', s.air_co2_recover); f('set_air_co2_warn', s.air_co2_warn); f('set_air_co2_alarm', s.air_co2_alarm);
+    $('set_air_sound').checked = s.air_sound !== false; $('set_air_auto').checked = s.air_auto_recover !== false;
+    f('set_camera_conf', s.camera_conf);
+    $('set_camera_sound').checked = s.camera_sound !== false; $('set_camera_auto').checked = s.camera_auto_recover !== false;
   }
   function collectCfgForm(){
     return {
@@ -476,7 +546,20 @@
       dorm_auto_recover: $('set_dorm_auto').checked,
       sound_enabled: $('set_sound_enabled').checked,
       sound_min_level: Number($('set_sound_min').value),
-      battery_threshold: Number($('set_battery_threshold').value)
+      battery_threshold: Number($('set_battery_threshold').value),
+      wq_tds_warn: Number($('set_wq_tds_warn').value), wq_tds_alarm: Number($('set_wq_tds_alarm').value),
+      wq_turb_warn: Number($('set_wq_turb_warn').value), wq_turb_alarm: Number($('set_wq_turb_alarm').value),
+      wq_ph_low: Number($('set_wq_ph_low').value), wq_ph_high: Number($('set_wq_ph_high').value),
+      wq_ph_alarm_low: Number($('set_wq_ph_alarm_low').value), wq_ph_alarm_high: Number($('set_wq_ph_alarm_high').value),
+      wq_sound: $('set_wq_sound').checked, wq_auto_recover: $('set_wq_auto').checked,
+      meter_power_alarm: Number($('set_meter_power_alarm').value), meter_current_alarm: Number($('set_meter_current_alarm').value),
+      meter_voltage_low: Number($('set_meter_voltage_low').value), meter_voltage_high: Number($('set_meter_voltage_high').value),
+      meter_sound: $('set_meter_sound').checked, meter_auto_recover: $('set_meter_auto').checked,
+      air_pm25_recover: Number($('set_air_pm25_recover').value), air_pm25_warn: Number($('set_air_pm25_warn').value), air_pm25_alarm: Number($('set_air_pm25_alarm').value),
+      air_pm10_recover: Number($('set_air_pm10_recover').value), air_pm10_warn: Number($('set_air_pm10_warn').value), air_pm10_alarm: Number($('set_air_pm10_alarm').value),
+      air_co2_recover: Number($('set_air_co2_recover').value), air_co2_warn: Number($('set_air_co2_warn').value), air_co2_alarm: Number($('set_air_co2_alarm').value),
+      air_sound: $('set_air_sound').checked, air_auto_recover: $('set_air_auto').checked,
+      camera_conf: Number($('set_camera_conf').value), camera_sound: $('set_camera_sound').checked, camera_auto_recover: $('set_camera_auto').checked
     };
   }
   async function openCfg(){
@@ -593,7 +676,7 @@
     $('kRuleEnable').textContent = `启用 ${en} 条 / 停用 ${rules.length - en} 条`;
     $('kOpen').textContent = (s.activeAlarms || []).length;
     $('kAlarmToday').textContent = s.today.alarmCount;
-    $('kAlarmMix').textContent = `火情 ${s.today.fire} · 边界入侵 ${s.today.boundary} · 水浸 ${s.today.waterAlarm} · 宿舍晚归 ${s.today.dorm}`;
+    $('kAlarmMix').textContent = `火情 ${s.today.fire} · 边界 ${s.today.boundary} · 水浸 ${s.today.waterAlarm} · 晚归 ${s.today.dorm} · 水质 ${s.today.waterQuality||0} · 电表 ${s.today.meterAlarm||0} · 空气 ${s.today.airAlarm||0}`;
     $('kRec').textContent = s.today.recovered;
     const manual = (STATE.alarms || []).filter(a => a.source === 'manual').length;
     $('kManual').textContent = manual;
