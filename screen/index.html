@@ -68,14 +68,39 @@ main{display:flex;gap:16px;padding:14px 20px 0;height:calc(1080px - 82px - 36px)
 .chart{flex:1;min-height:0}
 .chart .box{flex:1;min-height:0}
 /* env tiles */
-.env{flex:none;height:248px}
-.env-grid{flex:1;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:6px}
-.env .tile{display:flex;align-items:center;gap:9px;padding:3px 10px;border-radius:6px;background:rgba(15,42,88,.45);border:1px solid rgba(56,189,248,.16);min-width:0}
-.env .ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#04121f;flex:none;
+.env{flex:none;height:292px}
+.env-grid{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:5px 8px}
+.env .tile{display:flex;align-items:center;gap:6px;padding:2px 7px;border-radius:6px;background:rgba(15,42,88,.45);border:1px solid rgba(56,189,248,.16);min-width:0}
+.env .ic{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#04121f;flex:none;
   background:radial-gradient(circle at 30% 30%,#a5f3fc,#22d3ee 70%);box-shadow:0 0 14px rgba(34,211,238,.45)}
-.env .tile .tx{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex:1;min-width:0;gap:8px}
-.env .tile .k{font-size:12px;color:var(--dim);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.env .tile .v{font-size:15px;font-weight:700;color:#e0f2fe;white-space:nowrap;flex:none}
+.env .tile .tx{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1;min-width:0;gap:1px}
+.env .tile .k{font-size:10.5px;color:var(--dim);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.env .tile .v{font-size:13px;font-weight:700;color:#e0f2fe;white-space:nowrap;flex:none}
+/* AI camera panel */
+.camera .cam-view{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#040b18;border:1px solid rgba(56,189,248,.3);flex:none}
+.camera .cam-view img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
+.camera .cam-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#7ea6d8;font-size:13px;letter-spacing:1px;background:radial-gradient(circle at 50% 45%,rgba(22,50,95,.75),rgba(3,9,22,.95));padding:12px}
+.camera .cam-off b{font-size:16px;color:#bae6fd;letter-spacing:2px}
+.camera .cam-off small{font-size:11px;color:#6488b8}
+.camera .cam-zone{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.camera .cam-zone polygon{fill:rgba(244,63,94,.10);stroke:rgba(244,63,94,.9);stroke-width:1.4;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+.camera .cam-badge{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:14px;font-size:11.5px;font-weight:700;letter-spacing:1px;background:rgba(4,20,46,.82);border:1px solid rgba(56,189,248,.45);color:#bae6fd}
+.camera .cam-badge.live{color:#6ee7b7;border-color:rgba(52,211,153,.65)}
+.camera .cam-badge.danger{color:#fff;background:rgba(225,29,72,.85);border-color:rgba(244,63,94,.95);animation:blink 1s infinite}
+.camera .cam-badge.off{color:#94a3b8;border-color:rgba(148,163,184,.4)}
+.camera .cam-tag{position:absolute;right:10px;bottom:8px;font-size:10.5px;color:#fecdd3;background:rgba(80,10,25,.65);border:1px solid rgba(244,63,94,.45);padding:1px 7px;border-radius:10px;letter-spacing:1px}
+.camera .cam-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:7px;flex:none}
+.camera .cam-stats div{background:rgba(15,42,88,.45);border:1px solid rgba(56,189,248,.16);border-radius:5px;padding:3px 6px;min-width:0}
+.camera .cam-stats span{display:block;font-size:10px;color:var(--dim);white-space:nowrap}
+.camera .cam-stats b{display:block;font-size:12.5px;color:#e0f2fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camera .cam-stats b.danger{color:#fda4af}
+.camera .cam-stats b.good{color:#6ee7b7}
+.camera .cam-snaps{display:flex;align-items:center;gap:6px;margin-top:7px;height:74px;flex:none;overflow:hidden}
+.camera .cam-snaps .lbl{font-size:10.5px;color:var(--dim);writing-mode:vertical-rl;letter-spacing:2px;flex:none}
+.camera .snap{position:relative;height:74px;width:118px;border-radius:5px;overflow:hidden;border:1px solid rgba(244,63,94,.45);background:rgba(15,42,88,.4);flex:none;cursor:pointer}
+.camera .snap img{width:100%;height:100%;object-fit:cover;display:block}
+.camera .snap span{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;text-align:center;color:#ffe4e6;background:rgba(2,8,23,.72);padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camera .snap-empty{font-size:11px;color:#5f83b3;letter-spacing:1px}
 .env .tile.bad .ic{background:radial-gradient(circle at 30% 30%,#fecdd3,#f43f5e 70%);box-shadow:0 0 16px rgba(244,63,94,.65)}
 .env .tile.bad .v{color:#fda4af;text-shadow:0 0 10px rgba(244,63,94,.6)}
 .env .tile.on .ic{background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b 70%);box-shadow:0 0 16px rgba(251,191,36,.65)}
@@ -91,22 +116,22 @@ main{display:flex;gap:16px;padding:14px 20px 0;height:calc(1080px - 82px - 36px)
 .hero .chip .v{font-size:26px;font-weight:800;font-family:Bahnschrift,Consolas,monospace}
 .hero .chip.smoke{left:18px;top:14px}
 .hero .chip.dev{right:18px;top:14px;text-align:right}
-/* 重点区域 4 宫格（实验室 / 校园边界 / 水浸检测区 / 宿舍门口） */
-.zone-map{height:100%;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px;padding:4px 2px 56px;min-height:0}
-.zone{position:relative;display:flex;flex-direction:column;min-height:0;padding:14px 16px;border-radius:11px;overflow:hidden;
+/* 重点区域 6 宫格（实验室 / 校园边界 / 水浸检测区 / 宿舍门口 / 宿舍水电 / 百叶箱环境） */
+.zone-map{height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding:4px 2px 50px;min-height:0}
+.zone{position:relative;display:flex;flex-direction:column;min-height:0;padding:11px 12px;border-radius:11px;overflow:hidden;
   border:1px solid rgba(56,189,248,.26);background:linear-gradient(145deg,rgba(12,44,92,.68),rgba(5,20,48,.86));
   transition:all .35s ease;box-shadow:inset 0 0 24px rgba(2,8,23,.4)}
-.zone::before{content:'';position:absolute;right:-26px;top:-26px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.14),transparent 70%);pointer-events:none}
+.zone::before{content:'';position:absolute;right:-26px;top:-26px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.14),transparent 70%);pointer-events:none}
 .zone::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#22d3ee,#38bdf8);opacity:.75;transition:.3s}
-.zone .zt{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
-.zone .zi{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:21px;flex:none;background:rgba(34,211,238,.12);border:1px solid rgba(56,189,248,.35);transition:.3s}
-.zone .zt b{font-size:17px;letter-spacing:2px;color:#e0f2fe;display:block}
-.zone .zt small{display:block;font-size:11.5px;color:#7ea6d8;letter-spacing:1px;margin-top:3px}
-.zone .zs{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;color:#6ee7b7;border:1px solid rgba(52,211,153,.45);background:rgba(6,78,59,.3);letter-spacing:1px;transition:.3s}
-.zone .zm{margin-top:auto;display:flex;align-items:baseline;gap:9px;position:relative;z-index:1}
-.zone .mv{font-size:27px;font-weight:800;font-family:Bahnschrift,Consolas,monospace;letter-spacing:1px;color:#7dd3fc;text-shadow:0 0 14px rgba(34,211,238,.35);transition:.3s}
-.zone .mk{font-size:11.5px;color:#7ea6d8;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zone .znote{font-size:11.5px;color:#8fb3dd;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(56,189,248,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.zone .zt{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+.zone .zi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none;background:rgba(34,211,238,.12);border:1px solid rgba(56,189,248,.35);transition:.3s}
+.zone .zt b{font-size:14.5px;letter-spacing:1px;color:#e0f2fe;display:block;white-space:nowrap}
+.zone .zt small{display:block;font-size:10px;color:#7ea6d8;letter-spacing:.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.zone .zs{margin-left:auto;flex:none;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:20px;color:#6ee7b7;border:1px solid rgba(52,211,153,.45);background:rgba(6,78,59,.3);letter-spacing:1px;transition:.3s}
+.zone .zm{margin-top:auto;display:flex;align-items:baseline;gap:6px;position:relative;z-index:1;min-width:0}
+.zone .mv{font-size:21px;font-weight:800;font-family:Bahnschrift,Consolas,monospace;letter-spacing:0;color:#7dd3fc;text-shadow:0 0 14px rgba(34,211,238,.35);transition:.3s;white-space:nowrap}
+.zone .mk{font-size:10.5px;color:#7ea6d8;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone .znote{font-size:10.5px;color:#8fb3dd;margin-top:5px;padding-top:5px;border-top:1px dashed rgba(56,189,248,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
 .zone.hot{border-color:rgba(244,63,94,.9);background:linear-gradient(145deg,rgba(127,29,29,.78),rgba(52,10,24,.92));
   box-shadow:0 0 0 1px rgba(244,63,94,.3),0 0 32px rgba(244,63,94,.35),inset 0 0 34px rgba(244,63,94,.22);animation:zonePulse 1.25s infinite}
 .zone.hot::before{background:radial-gradient(circle,rgba(244,63,94,.34),transparent 70%)}
@@ -166,7 +191,7 @@ footer .track{display:inline-block;white-space:nowrap;animation:marquee 38s line
 footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
 @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 </style>
-<script src="../config.js?v=5"></script>
+<script src="../config.js?v=6"></script>
 <script src="../auth.v9.js?v=1"></script>
 <script>SEC_AUTH.guard('any');</script>
 </head>
@@ -199,13 +224,32 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
         <div class="cell"><div class="num c-green" id="kOnline">0/1</div><div class="lab">在线设备</div></div>
       </div>
 
-      <div class="panel chart">
-        <h3>烟雾浓度实时趋势<em>单位 ppm · 近 30 分钟</em></h3>
-        <div class="box" id="smokeChart"></div>
+      <div class="panel camera" id="camPanel">
+        <h3>AI 视觉边界监控<em id="camMeta">USB 摄像头 · YOLO 实时检测</em></h3>
+        <div class="cam-view" id="camView">
+          <img id="camImg" alt="AI视觉监控画面" style="opacity:.25">
+          <svg class="cam-zone" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polygon id="camZonePoly" points="52,42 98,42 98,98 52,98"></polygon>
+          </svg>
+          <div class="cam-badge off" id="camBadge">AI 离线</div>
+          <div class="cam-tag">危险边界区域 · 闯入检测</div>
+          <div class="cam-off" id="camOff">
+            <b>等待 USB 摄像头连接</b>
+            <span id="camOffMsg">请将 USB 摄像头接入本机，并运行「启动摄像头AI.ps1」</span>
+            <small>画面接入后 YOLO 将实时判定触碰危险边界并自动抓拍</small>
+          </div>
+        </div>
+        <div class="cam-stats">
+          <div><span>AI 服务</span><b id="camAi" class="danger">离线</b></div>
+          <div><span>危险区域</span><b id="camDanger">正常</b></div>
+          <div><span>检测人数</span><b id="camPersons">0 人</b></div>
+          <div><span>置信度</span><b id="camConf">--</b></div>
+        </div>
+        <div class="cam-snaps" id="camSnaps"><span class="lbl">闯入抓拍</span><span class="snap-empty">暂无闯入抓拍记录</span></div>
       </div>
 
       <div class="panel env">
-        <h3>设备实时状态<em id="envTitle">4 类感知设备 · 实时值</em></h3>
+        <h3>设备实时状态<em id="envTitle">8 类感知设备 · 实时值</em></h3>
         <div class="env-grid" id="envGrid"></div>
       </div>
     </section>
@@ -213,7 +257,7 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     <!-- ======== 中列 ======== -->
     <section class="col center">
       <div class="panel hero">
-        <h3>重点区域实时监视<em>实验室 · 校园边界 · 水浸检测区 · 宿舍门口</em></h3>
+        <h3>重点区域实时监视<em>实验室 · 校园边界 · 水浸区 · 宿舍门口 · 宿舍水电 · 百叶箱</em></h3>
         <div class="hero-wrap">
           <div class="zone-map" id="zoneMap">
             <div class="zone" id="zone-fire" data-zone="fire">
@@ -251,6 +295,24 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
               </div>
               <div class="zm"><span class="mv" id="zv-dorm">门磁关闭</span><span class="mk">宿舍门磁</span></div>
               <div class="znote" id="zn-dorm">当前无晚归事件</div>
+            </div>
+            <div class="zone" id="zone-wq" data-zone="wq">
+              <div class="zt">
+                <div class="zi">🚿</div>
+                <div><b>宿舍水电监测</b><small>水质检测 + 智能电表</small></div>
+                <span class="zs" id="zs-wq">正常</span>
+              </div>
+              <div class="zm"><span class="mv" id="zv-wq">pH --</span><span class="mk" id="zm-wq">水质 · 用电</span></div>
+              <div class="znote" id="zn-wq">水质与用电正常</div>
+            </div>
+            <div class="zone" id="zone-air" data-zone="air">
+              <div class="zt">
+                <div class="zi">🌤</div>
+                <div><b>百叶箱环境</b><small>空气污染物 · 气象监测</small></div>
+                <span class="zs" id="zs-air">正常</span>
+              </div>
+              <div class="zm"><span class="mv" id="zv-air">PM2.5 --</span><span class="mk" id="zm-air">PM10 -- · CO2 --</span></div>
+              <div class="znote" id="zn-air">空气质量良好</div>
             </div>
           </div>
           <div class="banner ok" id="banner">当前无进行中告警 · 系统运行正常</div>
@@ -291,6 +353,7 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
 (function(){
   const API = '/sec-api';
   const $ = id => document.getElementById(id);
+  const esc = s => (window.SEC_AUTH && SEC_AUTH.esc) ? SEC_AUTH.esc(s == null ? '' : s) : String(s == null ? '' : s);
   /* ---------- 舞台自适应缩放 ---------- */
   function fit(){
     const s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
@@ -306,33 +369,17 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
   tick(); setInterval(tick, 500);
 
   /* ---------- ECharts ---------- */
-  const cSmoke = echarts.init($('smokeChart'));
   const cType  = echarts.init($('typeChart'));
   const cDaily = echarts.init($('dailyChart'));
   const AX = {color:'#6f95c8', fontSize:11};
-  cSmoke.setOption({
-    grid:{left:44,right:16,top:22,bottom:24},
-    tooltip:{trigger:'axis', backgroundColor:'rgba(6,22,50,.92)', borderColor:'#22d3ee', textStyle:{color:'#dbeafe'}},
-    xAxis:{type:'category', data:[], boundaryGap:false, axisLine:{lineStyle:{color:'rgba(56,189,248,.35)'}}, axisLabel:{...AX, interval:5}, axisTick:{show:false}},
-    yAxis:{type:'value', min:0, max:1000, splitNumber:4, axisLabel:AX, splitLine:{lineStyle:{color:'rgba(56,189,248,.12)', type:'dashed'}}},
-    series:[{
-      name:'烟雾浓度', type:'line', smooth:true, symbol:'circle', symbolSize:5, showSymbol:false,
-      data:[], lineStyle:{width:2.2, color:'#22d3ee', shadowColor:'rgba(34,211,238,.8)', shadowBlur:10},
-      itemStyle:{color:'#22d3ee'},
-      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(34,211,238,.45)'},{offset:1,color:'rgba(34,211,238,0)'}])},
-      markLine:{silent:true, symbol:'none', label:{fontSize:10, color:'#fcd34d', position:'insideStartTop'},
-        data:[{yAxis:500, name:'预警 500', lineStyle:{color:'#fbbf24', type:'dashed', width:1}, label:{formatter:'预警 500'}},
-              {yAxis:800, name:'火警 800', lineStyle:{color:'#f43f5e', type:'dashed', width:1}, label:{formatter:'火警 800'}}]}
-    }]
-  });
   cType.setOption({
-    color:['#f43f5e','#fb923c','#38bdf8','#a78bfa','#34d399'],
+    color:['#f43f5e','#fb923c','#38bdf8','#a78bfa','#34d399','#22d3ee','#facc15','#f472b6','#94a3b8'],
     tooltip:{trigger:'item', backgroundColor:'rgba(6,22,50,.92)', borderColor:'#22d3ee', textStyle:{color:'#dbeafe'}},
-    legend:{bottom:0, textStyle:{color:'#9ec5ee', fontSize:12}, itemWidth:10, itemHeight:10, icon:'circle'},
+    legend:{type:'scroll', bottom:0, textStyle:{color:'#9ec5ee', fontSize:11}, itemWidth:10, itemHeight:10, icon:'circle', pageTextStyle:{color:'#9ec5ee'}},
     series:[{
-      name:'告警类型', type:'pie', radius:['46%','70%'], center:['50%','44%'],
+      name:'告警类型', type:'pie', radius:['44%','68%'], center:['50%','44%'],
       itemStyle:{borderColor:'#07142e', borderWidth:2, borderRadius:4},
-      label:{color:'#cfe4ff', fontSize:11, formatter:'{b} {c}'},
+      label:{color:'#cfe4ff', fontSize:10.5, formatter:'{b} {c}'},
       labelLine:{length:8, length2:6, lineStyle:{color:'rgba(125,211,252,.5)'}},
       data:[]
     }]
@@ -353,31 +400,38 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
         lineStyle:{color:'#fbbf24', width:2.4, shadowColor:'rgba(251,191,36,.7)', shadowBlur:8}, itemStyle:{color:'#fbbf24'}}
     ]
   });
-  window.addEventListener('resize', () => { fit(); cSmoke.resize(); cType.resize(); cDaily.resize(); });
+  window.addEventListener('resize', () => { fit(); cType.resize(); cDaily.resize(); });
 
-  /* ---------- 数据渲染 ---------- */
+  /* ---------- 阈值配置 ---------- */
   const fmtTime = s => (s || '').slice(11, 19);
-  let CFG = {smoke_warn:500, smoke_fire:800, smoke_recover:450, dorm_start:'22:30', dorm_end:'06:00', sound_enabled:true, sound_min_level:2};
-  let cfgKey = '';
+  let CFG = {
+    smoke_warn:500, smoke_fire:800, smoke_recover:450, dorm_start:'22:30', dorm_end:'06:00',
+    sound_enabled:true, sound_min_level:2,
+    wq_tds_warn:1000, wq_tds_alarm:1500, wq_turb_warn:5, wq_turb_alarm:10, wq_ph_low:6.5, wq_ph_high:8.5,
+    meter_power_alarm:2200, meter_current_alarm:10, meter_voltage_low:198, meter_voltage_high:253,
+    air_pm25_warn:100, air_pm25_alarm:150, air_pm10_warn:150, air_pm10_alarm:250,
+    air_co2_warn:1500, air_co2_alarm:2000, camera_conf:0.45
+  };
   function applyCfg(s){
     const c = s || {};
+    const num = (k, d) => (c[k] != null && c[k] !== '' && !isNaN(Number(c[k]))) ? Number(c[k]) : d;
     CFG = Object.assign({}, CFG, {
-      smoke_warn: c.smoke_warn != null ? Number(c.smoke_warn) : 500,
-      smoke_fire: c.smoke_fire != null ? Number(c.smoke_fire) : 800,
-      smoke_recover: c.smoke_recover != null ? Number(c.smoke_recover) : 450,
-      dorm_start: c.dorm_start || '22:30', dorm_end: c.dorm_end || '06:00',
-      sound_enabled: c.sound_enabled !== false, sound_min_level: c.sound_min_level || 2
+      smoke_warn:num('smoke_warn',500), smoke_fire:num('smoke_fire',800), smoke_recover:num('smoke_recover',450),
+      dorm_start:c.dorm_start || '22:30', dorm_end:c.dorm_end || '06:00',
+      sound_enabled:c.sound_enabled !== false, sound_min_level:num('sound_min_level',2),
+      wq_tds_warn:num('wq_tds_warn',1000), wq_tds_alarm:num('wq_tds_alarm',1500),
+      wq_turb_warn:num('wq_turb_warn',5), wq_turb_alarm:num('wq_turb_alarm',10),
+      wq_ph_low:num('wq_ph_low',6.5), wq_ph_high:num('wq_ph_high',8.5),
+      meter_power_alarm:num('meter_power_alarm',2200), meter_current_alarm:num('meter_current_alarm',10),
+      meter_voltage_low:num('meter_voltage_low',198), meter_voltage_high:num('meter_voltage_high',253),
+      air_pm25_warn:num('air_pm25_warn',100), air_pm25_alarm:num('air_pm25_alarm',150),
+      air_pm10_warn:num('air_pm10_warn',150), air_pm10_alarm:num('air_pm10_alarm',250),
+      air_co2_warn:num('air_co2_warn',1500), air_co2_alarm:num('air_co2_alarm',2000),
+      camera_conf:num('camera_conf',0.45)
     });
-    const key = [CFG.smoke_warn, CFG.smoke_fire, CFG.smoke_recover].join('|');
-    if (key !== cfgKey){
-      cfgKey = key;
-      cSmoke.setOption({series:[{markLine:{data:[
-        {yAxis:CFG.smoke_warn, name:'预警 '+CFG.smoke_warn, lineStyle:{color:'#fbbf24', type:'dashed', width:1}, label:{formatter:'预警 '+CFG.smoke_warn}},
-        {yAxis:CFG.smoke_fire, name:'火警 '+CFG.smoke_fire, lineStyle:{color:'#f43f5e', type:'dashed', width:1}, label:{formatter:'火警 '+CFG.smoke_fire}}
-      ]}}]});
-    }
-    $('ticker').innerHTML = `规则引擎运行中 <b>·</b> 火情分级：烟雾 ≥${CFG.smoke_warn}ppm 预警 / ≥${CFG.smoke_fire}ppm 火警 / 低于${CFG.smoke_recover}ppm 恢复 <b>·</b> 边界防入侵：红外预警 → 门磁+红外双源确认闯入 <b>·</b> 水浸监测：漏水告警 <b>·</b> 宿舍晚归管理：${CFG.dorm_start}–${CFG.dorm_end} 门磁开启登记晚归 <b>·</b> 声光报警联动 ≥${CFG.sound_min_level}级 <b>·</b> 设备触发 / 手动演练双通道 <b>·</b> 阈值可在「规则管理」页手动调整 <b>·</b> 校园智能安防 · 让告警可信、处置有据`;
+    $('ticker').innerHTML = `规则引擎运行中 <b>·</b> 火情：烟雾 ≥${CFG.smoke_warn}ppm 预警 / ≥${CFG.smoke_fire}ppm 火警 <b>·</b> 边界：红外预警 → 门磁+红外双源闯入 / AI 视觉危险边界闯入抓拍 <b>·</b> 水浸：漏水告警 <b>·</b> 晚归：${CFG.dorm_start}–${CFG.dorm_end} 门磁开启 <b>·</b> 水质：浊度 ≥${CFG.wq_turb_warn}/${CFG.wq_turb_alarm} NTU、TDS ≥${CFG.wq_tds_warn}/${CFG.wq_tds_alarm} mg/L <b>·</b> 智能电表：功率 ≥${CFG.meter_power_alarm} W 或 电流 ≥${CFG.meter_current_alarm} A / 电压 ${CFG.meter_voltage_low}–${CFG.meter_voltage_high} V <b>·</b> 百叶箱：PM2.5 ≥${CFG.air_pm25_warn}/${CFG.air_pm25_alarm}、CO2 ≥${CFG.air_co2_warn}/${CFG.air_co2_alarm} <b>·</b> 声光联动 ≥${CFG.sound_min_level}级 <b>·</b> 阈值可在「规则管理」页手动调整`;
   }
+
   function renderSummary(s){
     applyCfg(s.settings);
     $('kData').textContent = s.today.dataCount;
@@ -386,7 +440,6 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     const onlineCount = s.onlineCount != null ? s.onlineCount : (s.device.online ? 1 : 0);
     const deviceCount = s.deviceCount || 1;
     $('kOnline').textContent = onlineCount + '/' + deviceCount;
-    const online = onlineCount > 0;
     const pd = $('pillDev');
     pd.className = 'pill' + (onlineCount === 0 ? ' warn' : '');
     pd.innerHTML = `<i></i>设备 ${onlineCount}/${deviceCount} 在线`;
@@ -394,12 +447,10 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     pr.className = 'pill' + (s.activeAlarms.length ? ' warn' : '');
     pr.innerHTML = `<i></i>规则引擎 ${s.activeAlarms.length ? '告警中' : '监听中'}`;
 
-    // 设备实时状态卡片（4 类感知设备）
-    renderDevTiles(s.devices || []);
-    // 四个重点区域：有对应进行中告警则变红，无告警恢复原样
+    renderDevTiles(s.devices || [], s.activeAlarms || []);
     renderZones(s);
+    renderCamera(s.camera || {});
 
-    // banner
     const bn = $('banner');
     if (s.activeAlarms.length){
       const a = s.activeAlarms[0];
@@ -409,9 +460,9 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
       bn.className = 'banner ok';
       bn.textContent = '当前无进行中告警 · 系统运行正常';
     }
-    // rules
     renderRules(s.rules || []);
   }
+
   function renderZones(s){
     const active = s.activeAlarms || [];
     const devs = s.devices || [];
@@ -435,15 +486,15 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     const smokeTxt = (smoke == null ? '--' : Math.round(smoke)) + ' ppm';
     setZone('fire', !!fa, fa ? ((smoke != null && smoke >= CFG.smoke_warn) ? smokeTxt : '火情告警') : smokeTxt,
       '烟雾浓度', fa ? fa.content : '当前无火情告警');
-    // 校园边界 · 边界入侵
+    // 校园边界 · 边界入侵（含 AI 视觉周界）
     const bv = valsOf('boundary');
-    const ba = alarmOf(['边界入侵'], ['boundary_']);
+    const ba = alarmOf(['边界入侵'], ['boundary_', 'ai_']);
     const bDoor = bv.door === 1 || bv.door === '1';
     const bPer = !!bv.presence;
-    const bMain = ba ? (ba.level >= 3 ? '双源闯入' : '边界预警') : (bPer ? '有人靠近' : (bDoor ? '门磁打开' : '无人'));
+    const bMain = ba ? (String(ba.ruleKey || '').indexOf('ai_') === 0 ? 'AI 检测闯入' : (ba.level >= 3 ? '双源闯入' : '边界预警')) : (bPer ? '有人靠近' : (bDoor ? '门磁打开' : '无人'));
     setZone('boundary', !!ba, bMain,
       '门磁' + (bDoor ? '打开' : '关闭') + ' · 红外' + (bPer ? '触发' : '未触发'),
-      ba ? ba.content : '围墙周界无异常');
+      ba ? ba.content : '围墙周界无异常 · AI 视觉监测中');
     // 水浸检测区域
     const wv = valsOf('water');
     const wa = alarmOf(['水浸'], ['water_']);
@@ -455,51 +506,170 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     const dDoor = dv.door === 1 || dv.door === '1';
     setZone('dorm', !!da, da ? '晚归告警' : (dDoor ? '门磁打开' : '门磁关闭'),
       '宿舍门磁', da ? da.content : '当前无晚归事件');
+    // 宿舍水电 · 水质检测 + 智能电表
+    const wqv = valsOf('water_quality'), mv = valsOf('meter');
+    const wqa = alarmOf(['水质检测', '智能电表'], ['wq_', 'meter_']);
+    const phTxt = wqv.ph == null ? '--' : Number(wqv.ph).toFixed(1);
+    const tdsTxt = wqv.tds == null ? '--' : Math.round(wqv.tds);
+    const turbTxt = wqv.turbidity == null ? '--' : Number(wqv.turbidity).toFixed(1);
+    const pwrTxt = mv.power == null ? '--' : Math.round(mv.power) + ' W';
+    const volTxt = mv.voltage == null ? '--' : Number(mv.voltage).toFixed(1);
+    let wqMain = 'pH ' + phTxt;
+    if (wqa) {
+      if (wqa.ruleKey === 'meter_overload') wqMain = '大功率电器';
+      else if (wqa.ruleKey === 'meter_voltage') wqMain = '电压异常';
+      else if (wqa.ruleKey === 'wq_alarm') wqMain = '水质超标';
+      else if (wqa.ruleKey === 'wq_warning') wqMain = '水质异常';
+      else wqMain = wqa.alarmType || '告警';
+    }
+    setZone('wq', !!wqa, wqMain, '水质 · 用电',
+      wqa ? wqa.content : ('TDS ' + tdsTxt + ' mg/L · 浊度 ' + turbTxt + ' NTU · 电压 ' + volTxt + ' V · 功率 ' + pwrTxt));
+    // 百叶箱环境 · 空气污染物
+    const av = valsOf('air');
+    const aa = alarmOf(['空气质量'], ['air_']);
+    const pm25Txt = av.pm25 == null ? '--' : Math.round(av.pm25);
+    const pm10Txt = av.pm10 == null ? '--' : Math.round(av.pm10);
+    const co2Txt = av.co2 == null ? '--' : Math.round(av.co2);
+    setZone('air', !!aa, 'PM2.5 ' + pm25Txt, 'PM10 ' + pm10Txt + ' · CO2 ' + co2Txt,
+      aa ? aa.content : ('温度 ' + (av.temp == null ? '--' : Number(av.temp).toFixed(1)) + '°C · 湿度 ' + (av.humidity == null ? '--' : Math.round(av.humidity)) + '% · 空气质量良好'));
   }
-  const ROLE_IC = {fire:'烟', boundary:'界', water:'水', dorm:'舍', generic:'感'};
-  function renderDevTiles(devs){
+
+  const ROLE_IC = {fire:'烟', boundary:'界', water:'水', dorm:'舍', water_quality:'质', meter:'电', air:'气', camera:'AI', generic:'感'};
+  function renderDevTiles(devs, active){
     const grid = $('envGrid');
     if (!grid) return;
+    active = active || [];
     if (!devs.length){ grid.innerHTML = '<div class="empty" style="grid-column:span 2">暂无设备数据</div>'; return; }
     grid.innerHTML = devs.map(d => {
       const v = d.values || {};
-      let txt = '--', bad = false, on = false;
+      const hit = active.some(a => a.serialNumber === d.serial);
+      let txt = '--', bad = hit, on = false;
       if (d.role === 'fire'){
         txt = v.smoke == null ? '-- ppm' : Math.round(v.smoke) + ' ppm';
-        bad = v.smoke >= CFG.smoke_warn; on = v.smoke >= CFG.smoke_warn && v.smoke < CFG.smoke_fire;
+        on = v.smoke >= CFG.smoke_warn && v.smoke < CFG.smoke_fire; bad = hit || v.smoke >= CFG.smoke_fire;
       } else if (d.role === 'boundary'){
         if (v.presence) { txt = '有人靠近'; bad = true; }
         else if (v.door === 1) { txt = '门磁打开'; bad = true; }
         else txt = '正常';
       } else if (d.role === 'water'){
-        txt = v.water ? '漏水告警' : '正常'; bad = !!v.water;
+        txt = v.water ? '漏水告警' : '正常'; bad = hit || !!v.water;
       } else if (d.role === 'dorm'){
-        txt = v.door === 1 ? '门磁打开' : '关闭'; bad = v.door === 1;
+        txt = v.door === 1 ? '门磁打开' : '关闭'; bad = hit || v.door === 1;
+      } else if (d.role === 'water_quality'){
+        txt = v.ph == null ? '--' : 'pH ' + Number(v.ph).toFixed(1); bad = hit;
+        on = !hit && ((v.turbidity != null && v.turbidity >= CFG.wq_turb_warn) || (v.tds != null && v.tds >= CFG.wq_tds_warn) || (v.ph != null && (v.ph < CFG.wq_ph_low || v.ph > CFG.wq_ph_high)));
+      } else if (d.role === 'meter'){
+        txt = v.power == null ? '--' : Math.round(v.power) + ' W'; bad = hit;
+        on = !hit && ((v.power != null && v.power >= CFG.meter_power_alarm) || (v.voltage != null && (v.voltage < CFG.meter_voltage_low || v.voltage > CFG.meter_voltage_high)));
+      } else if (d.role === 'air'){
+        txt = v.pm25 == null ? '--' : 'PM2.5 ' + Math.round(v.pm25); bad = hit;
+        on = !hit && ((v.pm25 != null && v.pm25 >= CFG.air_pm25_warn) || (v.pm10 != null && v.pm10 >= CFG.air_pm10_warn) || (v.co2 != null && v.co2 >= CFG.air_co2_warn));
+      } else if (d.role === 'camera'){
+        if (v.intrusion) { txt = '检测到闯入'; bad = true; }
+        else txt = d.online ? '监控中' : '离线';
       }
       if (v.alarm) bad = true;
       const cls = 'tile' + (bad ? ' bad' : (on ? ' on' : ''));
-      return `<div class="${cls}" title="${d.name} ${d.serial} · ${d.location || ''}">
+      return `<div class="${cls}" title="${esc(d.name)} ${esc(d.serial)} · ${esc(d.location || '')}">
         <div class="ic">${ROLE_IC[d.role] || '感'}</div>
-        <div class="tx"><span class="k">${d.name}</span><span class="v">${txt}</span></div>
+        <div class="tx"><span class="k">${esc(d.name)}</span><span class="v">${esc(txt)}</span></div>
       </div>`;
     }).join('');
     const title = $('envTitle');
     if (title) title.textContent = `${devs.length} 类感知设备 · 实时值`;
   }
-  function setTile(tid, vid, text, cls){
-    $(vid).textContent = text;
-    $(tid).className = 'tile' + (cls ? ' ' + cls : '') + ($(tid).classList.contains('wide') ? ' wide' : '');
-    if (tid === 'tAlarm') $(tid).className = 'tile wide' + (cls ? ' ' + cls : '');
+
+  /* ---------- AI 摄像头面板 ---------- */
+  let camOnlineFlag = false;
+  let camUrl = null;
+  let camBusy = false;
+  let snapKey = '';
+  const snapCache = {};
+  function renderCamera(c){
+    const online = !!c.online;
+    const alarmOn = !!c.alarmActive;
+    const intr = !!c.intrusion || alarmOn;
+    camOnlineFlag = online;
+    $('camOff').style.display = online ? 'none' : 'flex';
+    $('camImg').style.opacity = online ? '1' : '.22';
+    const badge = $('camBadge');
+    badge.className = 'cam-badge ' + (online ? (intr ? 'danger' : 'live') : 'off');
+    badge.textContent = online ? (intr ? '⚠ 检测到闯入' : '● 监控中') : 'AI 离线';
+    $('camAi').textContent = online ? '在线' : '离线';
+    $('camAi').className = online ? 'good' : 'danger';
+    $('camDanger').textContent = intr ? '检测到闯入' : '正常';
+    $('camDanger').className = intr ? 'danger' : 'good';
+    $('camPersons').textContent = (c.personCount || 0) + ' 人';
+    $('camConf').textContent = online ? Number(c.confidence || 0).toFixed(2) : '--';
+    $('camMeta').textContent = online ? ('YOLO 实时检测 · 更新 ' + (fmtTime(c.updatedAt) || '--')) : 'USB 摄像头 · 等待连接';
+    if (Array.isArray(c.dangerZone) && c.dangerZone.length >= 3) {
+      $('camZonePoly').setAttribute('points', c.dangerZone.map(p => (p[0]*100) + ',' + (p[1]*100)).join(' '));
+    }
+    renderSnaps(c.snapshots || []);
   }
+  function renderSnaps(list){
+    const box = $('camSnaps');
+    const top = list.slice(0, 3);
+    if (!top.length) {
+      snapKey = '';
+      box.innerHTML = '<span class="lbl">闯入抓拍</span><span class="snap-empty">暂无闯入抓拍记录</span>';
+      return;
+    }
+    const key = top.map(x => x.id).join(',');
+    if (key !== snapKey) {
+      snapKey = key;
+      box.innerHTML = '<span class="lbl">闯入抓拍</span>' + top.map(x =>
+        `<div class="snap" data-id="${x.id}" title="抓拍时间 ${esc(x.ts)} · 人数 ${x.personCount} · 置信度 ${x.confidence}"><img data-id="${x.id}" alt="闯入抓拍"><span>${esc(fmtTime(x.ts))} · ${x.personCount || 1}人</span></div>`
+      ).join('');
+      box.querySelectorAll('.snap').forEach(el => {
+        el.onclick = () => { const img = el.querySelector('img'); if (img && img.src) window.open(img.src, '_blank'); };
+      });
+    }
+    top.forEach(x => {
+      const img = box.querySelector('img[data-id="' + x.id + '"]');
+      if (!img) return;
+      if (snapCache[x.id]) { img.src = snapCache[x.id]; return; }
+      if (snapCache[x.id] === '') return;
+      snapCache[x.id] = 'loading';
+      fetch(API + String(x.url || '').replace(/^\/api/, '') + '?ts=' + Date.now()).then(r => {
+        if (!r.ok) throw new Error('snapshot ' + r.status);
+        return r.blob();
+      }).then(b => {
+        const u = URL.createObjectURL(b);
+        snapCache[x.id] = u; img.src = u;
+      }).catch(() => { snapCache[x.id] = ''; });
+    });
+  }
+  async function pollFrame(){
+    if (camBusy || !camOnlineFlag) return;
+    camBusy = true;
+    try {
+      const r = await fetch(API + '/camera/frame?ts=' + Date.now());
+      if (r.ok) {
+        const b = await r.blob();
+        if (b && b.size > 500) {
+          const u = URL.createObjectURL(b);
+          const img = $('camImg');
+          img.src = u;
+          img.style.opacity = '1';
+          if (camUrl) URL.revokeObjectURL(camUrl);
+          camUrl = u;
+        }
+      }
+    } catch (e) { /* 摄像头离线或网络抖动，保持上一帧 */ }
+    finally { camBusy = false; }
+  }
+  setInterval(pollFrame, 650);
+
   function renderRules(rules){
     const box = $('ruleList');
     box.innerHTML = rules.map(r => {
       const cls = r.active ? 'hot' : (r.enabled ? 'on' : 'off');
-      return `<div class="item ${cls}" title="判定条件：${r.condition || ''}　联动动作：${r.action || ''}">
+      return `<div class="item ${cls}" title="判定条件：${esc(r.condition || '')}　联动动作：${esc(r.action || '')}">
         <span class="dot"></span>
-        <span class="nm">${r.ruleName}</span>
-        <span class="badge b-l${r.level}">${r.levelText}</span>
-        <span class="ds">${r.condition || ''}</span>
+        <span class="nm">${esc(r.ruleName)}</span>
+        <span class="badge b-l${r.level}">${esc(r.levelText)}</span>
+        <span class="ds">${esc(r.condition || '')}</span>
         <span class="cnt"><b>${r.triggerCount}</b>次</span>
       </div>`;
     }).join('');
@@ -511,15 +681,10 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
     box.innerHTML = rows.map(r => `<div class="tr">
       <span class="c t">${fmtTime(r.createTime)}</span>
       <span class="c l"><span class="badge b-l${r.level}">${r.level === 3 ? '紧急' : r.level === 2 ? '预警' : '提示'}</span></span>
-      <span class="c y">${r.alarmType}</span>
-      <span class="c v" title="${r.deviceName || ''}：${r.content}">${r.content}</span>
+      <span class="c y">${esc(r.alarmType)}</span>
+      <span class="c v" title="${esc(r.deviceName || '')}：${esc(r.content)}">${esc(r.content)}</span>
       <span class="c s"><span class="st ${r.status === 0 ? 'open' : 'rec'}">${r.status === 0 ? '进行中' : '已恢复'}</span></span>
     </div>`).join('');
-  }
-  let tickerSet = false;
-  function renderTicker(s){
-    if (tickerSet) return;
-    tickerSet = true;
   }
 
   async function get(path){
@@ -530,17 +695,11 @@ footer b{color:#7dd3fc;font-weight:600;margin:0 6px}
   let fails = 0;
   async function refresh(){
     try{
-      const [s, tr, ts, al] = await Promise.all([
-        get('/summary'), get('/trend?minutes=30&limit=70'), get('/alarm_stats?days=7'), get('/alarms?limit=8')
+      const [s, ts, al, ds] = await Promise.all([
+        get('/summary'), get('/alarm_stats?days=7'), get('/alarms?limit=8'), get('/data_stats?days=7')
       ]);
-      renderSummary(s); renderTicker(s); renderAlarms(al);
-      // smoke trend
-      const step = Math.max(0, Math.ceil(tr.times.length / 5) - 1);
-      cSmoke.setOption({ xAxis:{data: tr.times, axisLabel:{interval: step}}, series:[{data: tr.series.smoke}] });
-      // type donut
+      renderSummary(s); renderAlarms(al);
       cType.setOption({ series:[{data: ts.byType.length ? ts.byType : [{name:'暂无告警', value:0}]}] });
-      // daily trend from data_stats + alarm_stats
-      const ds = await get('/data_stats?days=7');
       const days = ds.daily.days.map(d => d.slice(5));
       cDaily.setOption({
         xAxis:{data: days},
