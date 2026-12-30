@@ -67,6 +67,9 @@
   .dev-item.boundary .ico{background:rgba(244,63,94,.15);border-color:rgba(244,63,94,.4)}
   .dev-item.water .ico{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.4)}
   .dev-item.dorm .ico{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.4)}
+  .dev-item.wq .ico{background:rgba(45,212,191,.15);border-color:rgba(45,212,191,.4)}
+  .dev-item.meter .ico{background:rgba(250,204,21,.15);border-color:rgba(250,204,21,.4)}
+  .dev-item.air .ico{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.4)}
   .dev-item .nm{font-size:12.8px;font-weight:700;color:#e6f1ff;display:flex;align-items:center;gap:5px}
   .dev-item .sn{font-size:10.5px;color:#7da6d8;font-family:Consolas,monospace;margin-top:3px}
   .dev-item .cur{font-size:10.5px;color:#93c5fd;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
@@ -162,7 +165,7 @@
   @media(max-width:1180px){.layout{grid-template-columns:240px minmax(0,1fr)}.layout>.card:last-child{grid-column:1/-1}.flow-steps{grid-template-columns:repeat(3,1fr)}.step:not(:last-child)::after{display:none}}
   @media(max-width:820px){.layout{grid-template-columns:1fr}.proto-grid{grid-template-columns:1fr}.flow-steps{grid-template-columns:1fr}.topbar{padding:12px 14px}.wrap{padding:12px 12px 30px}.hero{padding:14px}}
 </style>
-<script src="../config.js?v=5"></script>
+<script src="../config.js?v=6"></script>
 <script src="../auth.v9.js?v=1"></script>
 <script>SEC_AUTH.guard('admin');</script>
 </head>
@@ -205,7 +208,7 @@
     <!-- 左：设备与场景 -->
     <div>
       <div class="card">
-        <h3>选择模拟设备 <em>4 类场景</em></h3>
+        <h3>选择模拟设备 <em>7 类场景</em></h3>
         <div class="dev-list" id="devList"></div>
         <div class="sec-title">快捷场景模板 <span style="color:#54759f">（点击填充载荷）</span></div>
         <div class="tpl-list" id="tplList"></div>
@@ -296,7 +299,7 @@ MySQL   : iot_device_log（平台原生日志）
     </div>
 
     <div class="card">
-      <h3>四类产品接入凭证与载荷示例 <em>与平台物模型一一对应</em></h3>
+      <h3>七类产品接入凭证与载荷示例 <em>与平台物模型一一对应</em></h3>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>产品 / 设备</th><th>username / password</th><th>主题与载荷示例</th></tr></thead>
@@ -305,10 +308,13 @@ MySQL   : iot_device_log（平台原生日志）
             <tr><td><b>90 边界入侵</b><br>WK-INTRUDE-01</td><td><code>FastBoundary</code><br><code>FB2026BOUNDARY90</code></td><td><code>/90/WK-INTRUDE-01/property/post</code><br><code>[{"id":"door","value":"1"},{"id":"presence","value":"true"}]</code></td></tr>
             <tr><td><b>91 水浸监测</b><br>WK-WATER-01</td><td><code>FastWater</code><br><code>FB2026WATER91</code></td><td><code>/91/WK-WATER-01/property/post</code><br><code>[{"id":"water","value":"true"}]</code></td></tr>
             <tr><td><b>92 宿舍门磁</b><br>WK-DORM-01</td><td><code>FastDorm</code><br><code>FB2026DORM92</code></td><td><code>/92/WK-DORM-01/property/post</code><br><code>[{"id":"door","value":"1"}]</code></td></tr>
+            <tr><td><b>93 宿舍水质</b><br>WK-WQUAL-01</td><td><code>FastWQual</code><br><code>FB2026WQUAL93</code></td><td><code>/93/WK-WQUAL-01/property/post</code><br><code>[{"id":"tds","value":"1680"},{"id":"turbidity","value":"12.5"},{"id":"ph","value":"5.6"}]</code></td></tr>
+            <tr><td><b>94 智能电表</b><br>WK-METER-01</td><td><code>FastMeter</code><br><code>FB2026METER94</code></td><td><code>/94/WK-METER-01/property/post</code><br><code>[{"id":"voltage","value":"219.8"},{"id":"current","value":"12.2"},{"id":"power","value":"2680"}]</code></td></tr>
+            <tr><td><b>95 百叶箱空气</b><br>WK-AIR-01</td><td><code>FastAir</code><br><code>FB2026AIR95</code></td><td><code>/95/WK-AIR-01/property/post</code><br><code>[{"id":"pm25","value":"176"},{"id":"pm10","value":"286"},{"id":"co2","value":"2200"}]</code></td></tr>
           </tbody>
         </table>
       </div>
-      <div class="note"><b>声光报警：</b>物模型函数 <code>alarm</code> 同样可经 <code>property/post</code> 写入设备影子；发送 <code>{"id":"alarm","value":"true"}</code> 开启，<code>"false"</code> 关闭。<b>宿舍晚归：</b>门磁打开仅在设置时段内才判定晚归；当前时段可在右侧直接调整。</div>
+      <div class="note"><b>声光报警：</b>物模型函数 <code>alarm</code> 同样可经 <code>property/post</code> 写入设备影子；发送 <code>{"id":"alarm","value":"true"}</code> 开启，<code>"false"</code> 关闭。<b>宿舍晚归：</b>门磁打开仅在设置时段内才判定晚归；当前时段可在右侧直接调整。<b>新增设备：</b>水质与百叶箱数值为数字字符串（如 <code>"12.5"</code>）；电表 <code>voltage</code> 0–300 V、<code>current</code> 0–60 A、<code>power</code> 0–5000 W；<b>AI 视觉摄像头（#96）</b>不通过手工 MQTT 模拟，由桌面「启动摄像头AI.ps1」上报 YOLO 帧与闯入抓拍。</div>
     </div>
   </section>
 
@@ -393,6 +399,68 @@ MySQL   : iot_device_log（平台原生日志）
         {name:'关门恢复正常', lv:0, sub:'door=0，battery=90', items:[{id:'door',value:'0'},{id:'battery',value:'90'}]},
         {name:'声光报警开启', lv:2, sub:'alarm=true', items:[{id:'alarm',value:'true'}]},
         {name:'声光报警关闭', lv:0, sub:'alarm=false', items:[{id:'alarm',value:'false'}]},
+        {name:'低电量提醒（1 级）', lv:1, sub:'battery=16 %', items:[{id:'battery',value:'16'}]}
+      ]
+    },
+    93: {
+      key:'wq', icon:'🚿', name:'宿舍水质检测器', area:'学生宿舍 3 栋 · 水质监测点', serial:'WK-WQUAL-01',
+      username:'FastWQual', password:'FB2026WQUAL93',
+      fields:[
+        {id:'tds', label:'TDS 溶解性固体', fmt:'0–2000 mg/L', note:'≥1000 触发 2 级水质异常预警；≥1500 触发 3 级水质超标告警'},
+        {id:'turbidity', label:'浊度', fmt:'0–50 NTU', note:'≥5 NTU 预警（2级）；≥10 NTU 告警（3级）'},
+        {id:'ph', label:'pH 值', fmt:'0–14', note:'超出 6.5–8.5 预警；超出 6.0–9.0 告警'},
+        {id:'water_temp', label:'水温', fmt:'0–60 °C', note:'记录展示，不参与告警'},
+        {id:'battery', label:'电池电量', fmt:'0–100 %', note:'低于阈值触发 1 级低电量提醒'},
+        {id:'alarm', label:'声光报警', fmt:'true / false', note:'写入设备影子，控制现场声光报警开关'},
+        {id:'silence', label:'静音 60 秒', fmt:'1', note:'声光报警静音指令'}
+      ],
+      templates:[
+        {name:'水质异常预警（2 级）', lv:2, sub:'TDS=1180 mg/L，浊度=6.5 NTU', items:[{id:'tds',value:'1180'},{id:'turbidity',value:'6.5'},{id:'ph',value:'7.4'},{id:'water_temp',value:'24.0'},{id:'battery',value:'92'}]},
+        {name:'水质超标告警（3 级）', lv:3, sub:'TDS=1680，浊度=12.5 NTU，pH=5.6', items:[{id:'tds',value:'1680'},{id:'turbidity',value:'12.5'},{id:'ph',value:'5.6'},{id:'water_temp',value:'24.0'},{id:'battery',value:'90'}]},
+        {name:'水质恢复正常', lv:0, sub:'TDS=140，浊度=1.2 NTU，pH=7.3', items:[{id:'tds',value:'140'},{id:'turbidity',value:'1.2'},{id:'ph',value:'7.3'},{id:'water_temp',value:'24.1'},{id:'battery',value:'96'}]},
+        {name:'声光报警开启', lv:2, sub:'alarm=true', items:[{id:'alarm',value:'true'}]},
+        {name:'声光报警关闭', lv:0, sub:'alarm=false', items:[{id:'alarm',value:'false'}]},
+        {name:'低电量提醒（1 级）', lv:1, sub:'battery=12 %', items:[{id:'battery',value:'12'}]}
+      ]
+    },
+    94: {
+      key:'meter', icon:'⚡', name:'宿舍智能电表', area:'学生宿舍 3 栋 · 配电箱', serial:'WK-METER-01',
+      username:'FastMeter', password:'FB2026METER94',
+      fields:[
+        {id:'voltage', label:'电压', fmt:'0–300 V', note:'<198 V 或 >253 V 触发 2 级电压异常预警'},
+        {id:'current', label:'电流', fmt:'0–60 A', note:'≥10 A 判定疑似大功率电器 → 3 级告警'},
+        {id:'power', label:'功率', fmt:'0–5000 W', note:'≥2200 W 判定疑似大功率电器 → 3 级告警'},
+        {id:'energy', label:'电量', fmt:'0–99999 kWh', note:'累计用电量，记录展示'},
+        {id:'alarm', label:'声光报警', fmt:'true / false', note:'写入设备影子，控制现场声光报警开关'},
+        {id:'silence', label:'静音 60 秒', fmt:'1', note:'声光报警静音指令'}
+      ],
+      templates:[
+        {name:'大功率电器告警（3 级）', lv:3, sub:'功率=2680 W，电流=12.2 A', items:[{id:'voltage',value:'219.8'},{id:'current',value:'12.2'},{id:'power',value:'2680'},{id:'energy',value:'126.1'}]},
+        {name:'电压异常预警（2 级）', lv:2, sub:'电压=187.5 V（<198 V）', items:[{id:'voltage',value:'187.5'},{id:'current',value:'0.9'},{id:'power',value:'168.8'},{id:'energy',value:'126.2'}]},
+        {name:'用电恢复正常', lv:0, sub:'电压=221.2 V，功率=176 W', items:[{id:'voltage',value:'221.2'},{id:'current',value:'0.8'},{id:'power',value:'176'},{id:'energy',value:'126.3'}]},
+        {name:'声光报警开启', lv:2, sub:'alarm=true', items:[{id:'alarm',value:'true'}]},
+        {name:'声光报警关闭', lv:0, sub:'alarm=false', items:[{id:'alarm',value:'false'}]}
+      ]
+    },
+    95: {
+      key:'air', icon:'🌤', name:'百叶箱空气监测站', area:'校园气象观测点 · 百叶箱', serial:'WK-AIR-01',
+      username:'FastAir', password:'FB2026AIR95',
+      fields:[
+        {id:'pm25', label:'PM2.5', fmt:'0–500 μg/m³', note:'≥100 触发 2 级空气质量预警；≥150 触发 3 级污染告警'},
+        {id:'pm10', label:'PM10', fmt:'0–600 μg/m³', note:'≥150 预警（2级）；≥250 告警（3级）'},
+        {id:'co2', label:'CO2 浓度', fmt:'0–5000 ppm', note:'≥1500 预警（2级）；≥2000 告警（3级）'},
+        {id:'temp', label:'空气温度', fmt:'-20–60 °C', note:'气象观测展示'},
+        {id:'humidity', label:'相对湿度', fmt:'0–100 %', note:'气象观测展示'},
+        {id:'battery', label:'电池电量', fmt:'0–100 %', note:'低于阈值触发 1 级低电量提醒'},
+        {id:'alarm', label:'声光报警', fmt:'true / false', note:'写入设备影子，控制现场声光报警开关'},
+        {id:'silence', label:'静音 60 秒', fmt:'1', note:'声光报警静音指令'}
+      ],
+      templates:[
+        {name:'空气质量预警（2 级）', lv:2, sub:'PM2.5=118，PM10=168，CO2=1620', items:[{id:'pm25',value:'118'},{id:'pm10',value:'168'},{id:'co2',value:'1620'},{id:'temp',value:'25.0'},{id:'humidity',value:'60'},{id:'battery',value:'93'}]},
+        {name:'空气污染告警（3 级）', lv:3, sub:'PM2.5=176，PM10=286，CO2=2200', items:[{id:'pm25',value:'176'},{id:'pm10',value:'286'},{id:'co2',value:'2200'},{id:'temp',value:'25.1'},{id:'humidity',value:'61'},{id:'battery',value:'92'}]},
+        {name:'空气质量恢复', lv:0, sub:'PM2.5=32，PM10=48，CO2=640', items:[{id:'pm25',value:'32'},{id:'pm10',value:'48'},{id:'co2',value:'640'},{id:'temp',value:'24.6'},{id:'humidity',value:'57'},{id:'battery',value:'95'}]},
+        {name:'声光报警开启', lv:2, sub:'alarm=true', items:[{id:'alarm',value:'true'}]},
+        {name:'声光报警关闭', lv:0, sub:'alarm=false', items:[{id:'alarm',value:'false'}]},
         {name:'低电量提醒（1 级）', lv:1, sub:'battery=12 %', items:[{id:'battery',value:'12'}]}
       ]
     }
@@ -441,6 +509,9 @@ MySQL   : iot_device_log（平台原生日志）
         else if (d.key==='boundary') cur = '门磁 '+(dev.values.door?1:0)+' · 人体 '+(dev.values.presence?'有人':'无');
         else if (d.key==='water') cur = dev.values.water ? '检测到漏水' : '干燥正常';
         else if (d.key==='dorm') cur = '门磁 '+(dev.values.door?'打开':'关闭');
+        else if (d.key==='wq') cur = 'pH '+(dev.values.ph==null?'--':dev.values.ph)+' · 浊度 '+(dev.values.turbidity==null?'--':dev.values.turbidity)+' NTU';
+        else if (d.key==='meter') cur = '功率 '+(dev.values.power==null?'--':dev.values.power)+' W · '+(dev.values.voltage==null?'--':dev.values.voltage)+' V';
+        else if (d.key==='air') cur = 'PM2.5 '+(dev.values.pm25==null?'--':dev.values.pm25)+' · CO2 '+(dev.values.co2==null?'--':dev.values.co2);
       }
       var el = document.createElement('div');
       el.className = 'dev-item '+d.key+(String(state.pid)===String(k)?' active':'');
@@ -519,6 +590,34 @@ MySQL   : iot_device_log（平台原生日志）
     }
     if (d.key==='dorm') {
       items.push({l:'门磁状态', val: v.door ? '打开' : '关闭', cls: v.door?'warn':''});
+    }
+    if (d.key==='wq') {
+      var ws = state.settings || {};
+      var p3 = (v.turbidity!=null && v.turbidity >= (parseFloat(ws.wq_turb_alarm)||10)) || (v.tds!=null && v.tds >= (parseFloat(ws.wq_tds_alarm)||1500)) || (v.ph!=null && (v.ph < (parseFloat(ws.wq_ph_alarm_low)||6) || v.ph > (parseFloat(ws.wq_ph_alarm_high)||9)));
+      var p2 = (v.turbidity!=null && v.turbidity >= (parseFloat(ws.wq_turb_warn)||5)) || (v.tds!=null && v.tds >= (parseFloat(ws.wq_tds_warn)||1000)) || (v.ph!=null && (v.ph < (parseFloat(ws.wq_ph_low)||6.5) || v.ph > (parseFloat(ws.wq_ph_high)||8.5)));
+      var wc = p3 ? 'alert' : (p2 ? 'warn' : 'good');
+      items.push({l:'pH 值', val: v.ph==null ? '--' : Number(v.ph).toFixed(1), cls: (v.ph!=null && (v.ph < (parseFloat(ws.wq_ph_low)||6.5) || v.ph > (parseFloat(ws.wq_ph_high)||8.5))) ? (p3?'alert':'warn') : 'good'});
+      items.push({l:'浊度', val: v.turbidity==null ? '-- NTU' : Number(v.turbidity).toFixed(1)+' NTU', cls: (v.turbidity!=null && v.turbidity >= (parseFloat(ws.wq_turb_warn)||5)) ? (p3?'alert':'warn') : 'good'});
+      items.push({l:'TDS', val: v.tds==null ? '-- mg/L' : Math.round(v.tds)+' mg/L', cls: (v.tds!=null && v.tds >= (parseFloat(ws.wq_tds_warn)||1000)) ? (p3?'alert':'warn') : 'good'});
+      items.push({l:'水温', val: v.water_temp==null ? '-- °C' : Number(v.water_temp).toFixed(1)+' °C', cls:''});
+    }
+    if (d.key==='meter') {
+      var ms = state.settings || {};
+      var vOut = v.voltage!=null && (v.voltage < (parseFloat(ms.meter_voltage_low)||198) || v.voltage > (parseFloat(ms.meter_voltage_high)||253));
+      var oOut = (v.power!=null && v.power >= (parseFloat(ms.meter_power_alarm)||2200)) || (v.current!=null && v.current >= (parseFloat(ms.meter_current_alarm)||10));
+      items.push({l:'电压', val: v.voltage==null ? '-- V' : Number(v.voltage).toFixed(1)+' V', cls: vOut?'warn':'good'});
+      items.push({l:'电流', val: v.current==null ? '-- A' : Number(v.current).toFixed(1)+' A', cls: (v.current!=null && v.current >= (parseFloat(ms.meter_current_alarm)||10)) ? 'alert' : ''});
+      items.push({l:'功率', val: v.power==null ? '-- W' : Math.round(v.power)+' W', cls: (v.power!=null && v.power >= (parseFloat(ms.meter_power_alarm)||2200)) ? 'alert' : ''});
+      items.push({l:'累计电量', val: v.energy==null ? '-- kWh' : Number(v.energy).toFixed(2)+' kWh', cls:''});
+    }
+    if (d.key==='air') {
+      var as = state.settings || {};
+      var a3 = (v.pm25!=null && v.pm25 >= (parseFloat(as.air_pm25_alarm)||150)) || (v.pm10!=null && v.pm10 >= (parseFloat(as.air_pm10_alarm)||250)) || (v.co2!=null && v.co2 >= (parseFloat(as.air_co2_alarm)||2000));
+      var a2 = (v.pm25!=null && v.pm25 >= (parseFloat(as.air_pm25_warn)||100)) || (v.pm10!=null && v.pm10 >= (parseFloat(as.air_pm10_warn)||150)) || (v.co2!=null && v.co2 >= (parseFloat(as.air_co2_warn)||1500));
+      items.push({l:'PM2.5', val: v.pm25==null ? '-- μg/m³' : Math.round(v.pm25)+' μg/m³', cls: (v.pm25!=null && v.pm25 >= (parseFloat(as.air_pm25_warn)||100)) ? (a3?'alert':'warn') : 'good'});
+      items.push({l:'PM10', val: v.pm10==null ? '-- μg/m³' : Math.round(v.pm10)+' μg/m³', cls: (v.pm10!=null && v.pm10 >= (parseFloat(as.air_pm10_warn)||150)) ? (a3?'alert':'warn') : 'good'});
+      items.push({l:'CO2 浓度', val: v.co2==null ? '-- ppm' : Math.round(v.co2)+' ppm', cls: (v.co2!=null && v.co2 >= (parseFloat(as.air_co2_warn)||1500)) ? (a3?'alert':'warn') : 'good'});
+      items.push({l:'温度 / 湿度', val: (v.temp==null?'--':Number(v.temp).toFixed(1)+'°C')+' / '+(v.humidity==null?'--':Math.round(v.humidity)+'%'), cls:''});
     }
     if (v.battery!=null) items.push({l:'电池电量', val:v.battery+' %', cls: v.battery < 20 ? 'warn' : ''});
     items.push({l:'声光报警', val: v.alarm ? '开启' : '关闭', cls: v.alarm ? 'alert' : 'good'});
@@ -605,6 +704,38 @@ MySQL   : iot_device_log（平台原生日志）
         if (ok) parts.push('🟣 当前在晚归时段内 → <span class="effect">2 级宿舍晚归预警</span>');
         else parts.push('⚠️ 当前不在晚归时段（'+(s.dorm_start||'22:30')+'–'+(s.dorm_end||'06:00')+'），<span class="effect">不会触发晚归</span>；可调整右侧时段');
       }
+    }
+    if (d.key==='wq') {
+      var sw = state.settings || {};
+      var tds = map.tds!==undefined ? parseFloat(map.tds) : null, turb = map.turbidity!==undefined ? parseFloat(map.turbidity) : null, phv = map.ph!==undefined ? parseFloat(map.ph) : null;
+      var wq3 = [], wq2 = [];
+      if (turb!=null && turb >= (parseFloat(sw.wq_turb_alarm)||10)) wq3.push('浊度 '+turb+' NTU'); else if (turb!=null && turb >= (parseFloat(sw.wq_turb_warn)||5)) wq2.push('浊度 '+turb+' NTU');
+      if (tds!=null && tds >= (parseFloat(sw.wq_tds_alarm)||1500)) wq3.push('TDS '+tds+' mg/L'); else if (tds!=null && tds >= (parseFloat(sw.wq_tds_warn)||1000)) wq2.push('TDS '+tds+' mg/L');
+      if (phv!=null && (phv < (parseFloat(sw.wq_ph_alarm_low)||6) || phv > (parseFloat(sw.wq_ph_alarm_high)||9))) wq3.push('pH '+phv); else if (phv!=null && (phv < (parseFloat(sw.wq_ph_low)||6.5) || phv > (parseFloat(sw.wq_ph_high)||8.5))) wq2.push('pH '+phv);
+      if (wq3.length) parts.push('🚨 ' + wq3.join('、') + ' → <span class="effect">3 级水质超标告警</span>');
+      else if (wq2.length) parts.push('⚠️ ' + wq2.join('、') + ' → <span class="effect">2 级水质异常预警</span>');
+      else parts.push('✅ 水质指标正常，已有水质告警将<span class="effect">自动恢复</span>');
+    }
+    if (d.key==='meter') {
+      var sm = state.settings || {};
+      var vv = map.voltage!==undefined ? parseFloat(map.voltage) : null, cu = map.current!==undefined ? parseFloat(map.current) : null, pw = map.power!==undefined ? parseFloat(map.power) : null;
+      var op = [];
+      if (pw!=null && pw >= (parseFloat(sm.meter_power_alarm)||2200)) op.push('功率 '+pw+' W');
+      if (cu!=null && cu >= (parseFloat(sm.meter_current_alarm)||10)) op.push('电流 '+cu+' A');
+      if (op.length) parts.push('🚨 ' + op.join('、') + ' → <span class="effect">3 级大功率电器告警</span>');
+      if (vv!=null && (vv < (parseFloat(sm.meter_voltage_low)||198) || vv > (parseFloat(sm.meter_voltage_high)||253))) parts.push('⚠️ 电压 '+vv+' V 超出正常范围 → <span class="effect">2 级电压异常预警</span>');
+      if (!op.length && !(vv!=null && (vv < (parseFloat(sm.meter_voltage_low)||198) || vv > (parseFloat(sm.meter_voltage_high)||253)))) parts.push('✅ 用电参数正常，已有电表告警将<span class="effect">自动恢复</span>');
+    }
+    if (d.key==='air') {
+      var sa = state.settings || {};
+      var p25 = map.pm25!==undefined ? parseFloat(map.pm25) : null, p10 = map.pm10!==undefined ? parseFloat(map.pm10) : null, co2v = map.co2!==undefined ? parseFloat(map.co2) : null;
+      var a3 = [], a2 = [];
+      if (p25!=null && p25 >= (parseFloat(sa.air_pm25_alarm)||150)) a3.push('PM2.5 '+p25); else if (p25!=null && p25 >= (parseFloat(sa.air_pm25_warn)||100)) a2.push('PM2.5 '+p25);
+      if (p10!=null && p10 >= (parseFloat(sa.air_pm10_alarm)||250)) a3.push('PM10 '+p10); else if (p10!=null && p10 >= (parseFloat(sa.air_pm10_warn)||150)) a2.push('PM10 '+p10);
+      if (co2v!=null && co2v >= (parseFloat(sa.air_co2_alarm)||2000)) a3.push('CO2 '+co2v); else if (co2v!=null && co2v >= (parseFloat(sa.air_co2_warn)||1500)) a2.push('CO2 '+co2v);
+      if (a3.length) parts.push('🚨 ' + a3.join('、') + ' → <span class="effect">3 级空气污染告警</span>');
+      else if (a2.length) parts.push('⚠️ ' + a2.join('、') + ' → <span class="effect">2 级空气质量预警</span>');
+      else parts.push('✅ 污染物低于恢复阈值，已有空气告警将<span class="effect">自动恢复</span>');
     }
     if (map.battery!==undefined) {
       var b = parseInt(map.battery,10), bt = parseInt(s.battery_threshold,10)||20;
