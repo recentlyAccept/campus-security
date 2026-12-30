@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>校园智能安防 · 管理控制台</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="auth.v9.js?v=1"></script>
 <script>SEC_AUTH.guard('admin');</script>
 <style>
@@ -82,7 +82,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1e
       <span class="tag">实时监视</span>
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h4M7 12h7"/></svg></div>
       <h3>安防态势大屏</h3>
-      <p>火情、边界入侵、水浸、宿舍晚归四类设备实时状态、烟雾趋势、重点区域监视与告警播报。</p>
+      <p>八类感知设备实时状态、AI 摄像头危险边界实时画面、六区域重点监视、新增大屏联动与告警播报。</p>
       <span class="go">进入大屏 →</span>
     </a>
     <a class="card c2" href="screen/stats.html">
@@ -96,7 +96,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1e
       <span class="tag">规则引擎</span>
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></div>
       <h3>规则与报警管理设置</h3>
-      <p>手动触发演练、解除/删除报警、启停规则，调整烟雾阈值、晚归时间窗、水浸/边界/声光联动设置。</p>
+      <p>手动触发演练、解除/删除报警、启停规则，调整烟雾/水质/电表/百叶箱阈值、晚归时间窗、AI 置信度与声光联动设置。</p>
       <span class="go">进入管理 →</span>
     </a>
     <a class="card c4" href="screen/accounts.html">
@@ -112,7 +112,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1e
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1.5"/><path d="M12 13v7M9 20h6"/></svg></div>
         <div class="txt">
           <h3>MQTT 协议模拟控制台</h3>
-          <p>查看平台解析 MQTT 的完整协议格式，选择四类设备后修改主题/载荷关键字并点击发送，真实触发烟雾、边界入侵、水浸、宿舍晚归与声光报警，数据实时写入平台并同步到所有用户页面。</p>
+          <p>查看平台解析 MQTT 的完整协议格式，选择七类设备后修改主题/载荷关键字并点击发送，真实触发烟雾、边界入侵、水浸、宿舍晚归、水质、电表、百叶箱与声光报警，数据实时写入平台并同步到所有用户页面。</p>
         </div>
         <span class="go">进入模拟发送 →</span>
       </div>
