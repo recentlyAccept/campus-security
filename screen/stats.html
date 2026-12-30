@@ -28,7 +28,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;backgroun
 .kpi .lab i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
 .kpi .val{font-size:32px;font-weight:800;margin-top:8px;font-family:Bahnschrift,Consolas,monospace;color:currentColor;line-height:1.1}
 .kpi .val small{font-size:13px;font-weight:400;color:var(--sub);margin-left:4px}
-.kpi .ft{font-size:12px;color:#94a3b8;margin-top:6px}
+.kpi .ft{font-size:12px;color:#94a3b8;margin-top:6px;line-height:1.45}
 .grid{display:grid;gap:16px;margin-top:16px}
 .g2{grid-template-columns:1fr 1.35fr}
 .g3{grid-template-columns:1fr 1fr 1.25fr}
@@ -54,7 +54,7 @@ tbody tr:hover td{background:#f8fbff}
 .foot{margin-top:18px;text-align:center;color:#94a3b8;font-size:12px;letter-spacing:1px}
 @media(max-width:1300px){.kpis{grid-template-columns:repeat(3,1fr)}.g2,.g3{grid-template-columns:1fr}}
 </style>
-<script src="../config.js?v=5"></script>
+<script src="../config.js?v=6"></script>
 <script src="../auth.v9.js?v=1"></script>
 <script>SEC_AUTH.guard('admin');</script>
 </head>
@@ -90,7 +90,7 @@ tbody tr:hover td{background:#f8fbff}
   <!-- 数据记录统计 -->
   <div class="grid g2">
     <div class="card">
-      <h3>数据记录统计 · 今日各传感器上报量<em>单位：条</em></h3>
+      <h3>数据记录统计 · 今日各物模型上报量<em>单位：条（含新增水质/电表/百叶箱/AI视觉）</em></h3>
       <div class="chart" id="cIdent"></div>
     </div>
     <div class="card">
@@ -137,7 +137,7 @@ tbody tr:hover td{background:#f8fbff}
     </div>
   </div>
 
-  <div class="foot">华南商贸职业学院 · 信息学院物联网应用技术教研室　|　校园智能安防系统 演示原型　　自动刷新间隔 3 秒</div>
+  <div class="foot">华南商贸职业学院 · 信息学院物联网应用技术教研室　|　校园智能安防系统 演示原型（含水质 · 电表 · 百叶箱 · AI视觉）　　自动刷新间隔 3 秒</div>
 </div>
 
 <script src="echarts.min.js"></script>
@@ -162,11 +162,11 @@ tbody tr:hover td{background:#f8fbff}
     splitLine:{lineStyle:{color:'#e8eef8', type:'dashed'}}
   };
   cIdent.setOption({
-    grid:{left:40,right:14,top:26,bottom:24},
+    grid:{left:40,right:14,top:26,bottom:72},
     tooltip:{trigger:'axis'},
-    xAxis:{type:'category', data:[], ...axisBase, axisLabel:{color:'#475569', fontSize:12}},
+    xAxis:{type:'category', data:[], ...axisBase, axisLabel:{color:'#475569', fontSize:10, interval:0, rotate:38, formatter:v => v.length > 6 ? v.slice(0,6)+'…' : v}},
     yAxis:{type:'value', ...axisBase, minInterval:1},
-    series:[{type:'bar', barWidth:26, data:[],
+    series:[{type:'bar', barWidth:16, data:[],
       itemStyle:{borderRadius:[5,5,0,0], color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#0891b2'},{offset:1,color:'#67e8f9'}])},
       label:{show:true, position:'top', color:'#0e7490', fontSize:12, fontWeight:700}}]
   });
@@ -180,10 +180,10 @@ tbody tr:hover td{background:#f8fbff}
       areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(37,99,235,.35)'},{offset:1,color:'rgba(37,99,235,.02)'}])}}]
   });
   cType.setOption({
-    color:['#e11d48','#f59e0b','#0ea5e9','#7c3aed'],
+    color:['#e11d48','#f59e0b','#0ea5e9','#7c3aed','#10b981','#0d9488','#eab308','#64748b'],
     tooltip:{trigger:'item'},
-    legend:{bottom:0, textStyle:{color:'#475569', fontSize:11}, itemWidth:10, itemHeight:10, icon:'circle'},
-    series:[{type:'pie', radius:['42%','68%'], center:['50%','45%'], itemStyle:{borderColor:'#fff', borderWidth:2},
+    legend:{type:'scroll', bottom:0, textStyle:{color:'#475569', fontSize:11}, itemWidth:10, itemHeight:10, icon:'circle'},
+    series:[{type:'pie', radius:['40%','64%'], center:['50%','43%'], itemStyle:{borderColor:'#fff', borderWidth:2},
       label:{color:'#334155', fontSize:11, formatter:'{b} {c}'}, data:[]}]
   });
   cLevel.setOption({
@@ -196,14 +196,15 @@ tbody tr:hover td{background:#f8fbff}
       itemStyle:{borderRadius:[0,6,6,0], color:p => ['#3b82f6','#f59e0b','#e11d48'][p.dataIndex]}}]
   });
   cDailyAlarm.setOption({
-    color:['#e11d48','#fb923c','#0ea5e9','#7c3aed','#10b981'],
-    grid:{left:34,right:12,top:30,bottom:24},
+    color:['#e11d48','#fb923c','#0ea5e9','#7c3aed','#10b981','#0d9488','#eab308','#64748b'],
+    grid:{left:34,right:12,top:42,bottom:24},
     tooltip:{trigger:'axis'},
-    legend:{top:0, right:0, textStyle:{color:'#475569', fontSize:11}, itemWidth:10, itemHeight:8},
+    legend:{type:'scroll', top:0, right:0, left:0, textStyle:{color:'#475569', fontSize:11}, itemWidth:10, itemHeight:8},
     xAxis:{type:'category', data:[], ...axisBase},
     yAxis:{type:'value', ...axisBase, minInterval:1},
     series:[]
   });
+  const ALARM_ORDER = ['火情','边界入侵','水浸','宿舍晚归','设备','水质检测','智能电表','空气质量'];
 
   function render(s, ds, ast, alarms, rows){
     // KPI
@@ -214,7 +215,7 @@ tbody tr:hover td{background:#f8fbff}
     $('kData').innerHTML = s.today.dataCount + '<small>条</small>';
     $('kDataAll').textContent = '累计记录 ' + s.totals.dataCount + ' 条';
     $('kAlarm').innerHTML = s.today.alarmCount + '<small>条</small>';
-    $('kAlarmMix').textContent = `火情 ${s.today.fire} · 边界入侵 ${s.today.boundary || 0} · 水浸 ${s.today.waterAlarm} · 宿舍晚归 ${s.today.dorm || 0}`;
+    $('kAlarmMix').textContent = `火情 ${s.today.fire} · 边界 ${s.today.boundary || 0} · 水浸 ${s.today.waterAlarm} · 晚归 ${s.today.dorm || 0} · 水质 ${s.today.waterQuality || 0} · 电表 ${s.today.meterAlarm || 0} · 空气 ${s.today.airAlarm || 0}`;
     $('kOpen').innerHTML = s.activeAlarms.length + '<small>条</small>';
     $('kRec').innerHTML = s.today.recovered + '<small>条</small>';
     $('kRate').innerHTML = ast.today.rate + '<small>%</small>';
@@ -234,13 +235,8 @@ tbody tr:hover td{background:#f8fbff}
     const days = ast.daily.days.map(d => d.slice(5));
     cDailyAlarm.setOption({
       xAxis:{data: days},
-      series:[
-        {name:'火情', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['火情']},
-        {name:'边界入侵', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['边界入侵']},
-        {name:'水浸', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['水浸']},
-        {name:'宿舍晚归', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['宿舍晚归']},
-        {name:'设备', type:'bar', stack:'a', barWidth:16, data: ast.daily.series['设备']}
-      ]
+      series: ALARM_ORDER.filter(n => ast.daily.series && ast.daily.series[n]).map(n => ({name:n, type:'bar', stack:'a', barWidth:16, data: ast.daily.series[n]}))
+        .concat(Object.keys(ast.daily.series || {}).filter(n => !ALARM_ORDER.includes(n)).map(n => ({name:n, type:'bar', stack:'a', barWidth:16, data: ast.daily.series[n]})))
     });
 
     // 事件明细
